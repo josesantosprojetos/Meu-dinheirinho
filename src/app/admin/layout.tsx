@@ -18,6 +18,7 @@ export default function AdminLayout({
   const { user, isUserLoading } = useUser();
   const router = useRouter();
 
+  /*
   useEffect(() => {
     if (!isUserLoading && !user) {
       router.replace('/login');
@@ -27,24 +28,26 @@ export default function AdminLayout({
     //   router.replace('/'); // Redireciona para o painel normal se não for admin
     // }
   }, [user, isUserLoading, router]);
+  */
 
-  if (isUserLoading || !user) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="p-8 space-y-4">
-          <Skeleton className="h-10 w-[250px]" />
-          <Skeleton className="h-6 w-[200px]" />
-          <div className="flex items-center space-x-4 pt-4">
-            <Skeleton className="h-12 w-12 rounded-full" />
-            <div className="space-y-2">
-              <Skeleton className="h-4 w-[250px]" />
-              <Skeleton className="h-4 w-[200px]" />
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  // While firebase auth is down, we will show the layout directly
+  // if (isUserLoading || !user) {
+  //   return (
+  //     <div className="flex items-center justify-center min-h-screen">
+  //       <div className="p-8 space-y-4">
+  //         <Skeleton className="h-10 w-[250px]" />
+  //         <Skeleton className="h-6 w-[200px]" />
+  //         <div className="flex items-center space-x-4 pt-4">
+  //           <Skeleton className="h-12 w-12 rounded-full" />
+  //           <div className="space-y-2">
+  //             <Skeleton className="h-4 w-[250px]" />
+  //             <Skeleton className="h-4 w-[200px]" />
+  //           </div>
+  //         </div>
+  //       </div>
+  //     </div>
+  //   );
+  // }
 
   // TODO: Adicionar verificação de admin real aqui
   // const isAdmin = ADMIN_EMAILS.includes(user.email || '');

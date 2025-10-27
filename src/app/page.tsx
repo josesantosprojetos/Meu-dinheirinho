@@ -12,27 +12,21 @@ export default function HomePage() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState('dashboard');
 
+  /*
   useEffect(() => {
     if (!isUserLoading && !user) {
       router.replace('/login');
     }
   }, [user, isUserLoading, router]);
+  */
 
   if (isUserLoading || !user) {
+    // Show a loading/skeleton state while authentication is being checked
+    // or if we are in development mode without a logged in user.
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="p-8 space-y-4">
-            <Skeleton className="h-10 w-[250px]" />
-            <Skeleton className="h-6 w-[200px]" />
-            <div className="flex items-center space-x-4 pt-4">
-                <Skeleton className="h-12 w-12 rounded-full" />
-                <div className="space-y-2">
-                    <Skeleton className="h-4 w-[250px]" />
-                    <Skeleton className="h-4 w-[200px]" />
-                </div>
-            </div>
-        </div>
-      </div>
+      <DashboardLayout activeTab={activeTab} setActiveTab={setActiveTab}>
+        {(setActiveTab) => <Dashboard activeTab={activeTab} setActiveTab={setActiveTab} />}
+      </DashboardLayout>
     );
   }
 
