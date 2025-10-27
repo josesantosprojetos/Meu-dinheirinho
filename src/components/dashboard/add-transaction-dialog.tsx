@@ -44,7 +44,7 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 interface AddTransactionDialogProps {
-  children: React.ReactNode;
+  children?: React.ReactNode;
   categories: Category[];
   onAddTransaction: (transaction: Omit<Transaction, "id" | "date" | "userId">) => void;
   open?: boolean;
@@ -126,7 +126,7 @@ export function AddTransactionDialog({
         }
         setOpen(isOpen);
     }}>
-      <DialogTrigger asChild>{children}</DialogTrigger>
+      {children && <DialogTrigger asChild>{children}</DialogTrigger>}
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>Adicionar Transação</DialogTitle>
