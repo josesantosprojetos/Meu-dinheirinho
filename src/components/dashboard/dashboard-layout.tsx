@@ -1,14 +1,17 @@
-"use client";
+'use client';
 
 import Link from "next/link";
 import {
   BarChart3,
   CircleUser,
   Home,
+  LogOut,
   Menu,
+  Settings,
   Target,
   Wallet,
 } from "lucide-react";
+import { signOut } from "firebase/auth";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -21,13 +24,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Logo } from "../logo";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { useAuth, useUser } from "@/firebase";
 
 const navItems = [
-  { href: "#", icon: Home, label: "Painel" },
+  { href: "/", icon: Home, label: "Painel" },
   { href: "#", icon: Wallet, label: "Transações" },
   { href: "#", icon: BarChart3, label: "Relatórios" },
   { href: "#", icon: Target, label: "Orçamentos" },
@@ -35,7 +38,16 @@ const navItems = [
 
 export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const userAvatar = PlaceHolderImages.find((img) => img.id === "user-avatar");
+  const auth = useAuth();
+  const { user } = useUser();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    await signOut(auth);
+    router.push('/login');
+  };
+
+  const userAvatarUrl = user?.photoURL || `https://ui-avatars.com/api/?name=${user?.displayName || 'User'}&background=random`;
 
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
@@ -103,13 +115,12 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="secondary" size="icon" className="rounded-full">
-                {userAvatar ? (
-                  <Image
-                    src={userAvatar.imageUrl}
-                    alt={userAvatar.description}
+                {user ? (
+                   <Image
+                    src={userAvatarUrl}
+                    alt={user.displayName || 'Avatar do usuário'}
                     width={36}
                     height={36}
-                    data-ai-hint={userAvatar.imageHint}
                     className="rounded-full"
                   />
                 ) : (
@@ -120,12 +131,17 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuLabel>Minha Conta</DropdownMenuLabel>
+              <DropdownMenuLabel>{user?.displayName || 'Minha Conta'}</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>Configurações</DropdownMenuItem>
-              <DropdownMenuItem>Suporte</DropdownMenuItem>
+              <DropdownMenuItem>
+                <Settings className="mr-2 h-4 w-4" />
+                <span>Configurações</span>
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>Sair</DropdownMenuItem>
+              <DropdownMenuItem onClick={handleLogout}>
+                <LogOut className="mr-2 h-4 w-4" />
+                <span>Sair</span>
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </header>
