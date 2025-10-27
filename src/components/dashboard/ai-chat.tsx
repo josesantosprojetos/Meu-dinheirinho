@@ -19,7 +19,7 @@ import { useUser } from "@/firebase";
 interface AiChatProps {
   categories: Category[];
   onAddTransaction: (
-    transaction: Omit<Transaction, "id" | "date" | "userId">
+    transaction: Omit<Transaction, "id" | "date" | "userId" | "status">
   ) => void;
   onUpdateBudgets: (
     budgets: Omit<Budget, "id" | "userId" | "month" | "year">[]
@@ -83,10 +83,10 @@ export function AiChat({
 
         if (result.isComplete) {
           if (result.intent === "createTransaction" && result.transaction) {
-            const { type, amount, category, description } = result.transaction;
+            const { type, amount, category, description, paymentMethod } = result.transaction;
             const categoryInfo = categories.find((c) => c.value === category);
-            if (type && amount && category && description && categoryInfo) {
-              const completeTransaction = { type, amount, category, description };
+            if (type && amount && category && description && paymentMethod && categoryInfo) {
+              const completeTransaction = { type, amount, category, description, paymentMethod };
               onAddTransaction(completeTransaction);
               botResponses.push({
                 sender: "bot",

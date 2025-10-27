@@ -9,7 +9,18 @@
 
 import { ai } from "@/ai/genkit";
 import { z } from "genkit";
-import { Message, Part, role } from "@genkit-ai/google-genai";
+import { Message } from "@genkit-ai/google-genai";
+
+const paymentMethods = [
+  "Pix",
+  "Cartão de Crédito",
+  "Cartão de Débito",
+  "Dinheiro",
+  "Boleto",
+  "Transferência Bancária",
+  "Bolsa Família",
+  "Nu Pay",
+];
 
 const ProcessTransactionInputSchema = z.object({
   history: z
@@ -37,11 +48,16 @@ const TransactionSchema = z.object({
       "The category of the transaction. Must be one of the provided category values."
     ),
   description: z.string().describe("The description of the transaction."),
+  paymentMethod: z.string().describe(`The payment method. Must be one of: ${paymentMethods.join(", ")}`),
 });
 
 const BudgetSchema = z.object({
-    category: z.string().describe("The category for the budget. Must be one of the provided category values."),
-    amount: z.number().describe("The budget amount."),
+  category: z
+    .string()
+    .describe(
+      "The category for the budget. Must be one of the provided category values."
+    ),
+  amount: z.number().describe("The budget amount."),
 });
 
 const ProcessTransactionOutputSchema = z.object({
@@ -60,9 +76,7 @@ const ProcessTransactionOutputSchema = z.object({
   followUpQuestion: z
     .string()
     .optional()
-    .describe(
-      "A question to ask the user to get the missing information."
-    ),
+    .describe("A question to ask the user to get the missing information."),
 });
 export type ProcessTransactionOutput = z.infer<
   typeof ProcessTransactionOutputSchema
@@ -90,6 +104,8 @@ Categorias de receita disponíveis:
 {{/if}}
 {{/each}}
 
+Métodos de Pagamento Disponíveis: ${paymentMethods.join(", ")}
+
 Seu objetivo é primeiro determinar a intenção do usuário e depois preencher o objeto correspondente.
 
 1.  **Determine a Intenção (intent):**
@@ -105,7 +121,8 @@ Seu objetivo é primeiro determinar a intenção do usuário e depois preencher 
     *   **amount**: O valor numérico.
     *   **category**: O 'value' da categoria que melhor corresponde.
     *   **description**: Uma breve descrição. Se nenhuma for dada, use o 'label' da categoria.
-    *   Verifique se 'type', 'amount', 'category', e 'description' estão presentes. Se sim, 'isComplete' é true.
+    *   **paymentMethod**: O método de pagamento. Se não for mencionado, pergunte ao usuário. Para receitas, pode ser "N/A" ou um método de recebimento.
+    *   Verifique se 'type', 'amount', 'category', 'description' e 'paymentMethod' estão presentes. Se sim, 'isComplete' é true.
 
     **Se a intenção for 'setBudget':**
     *   **REGRA IMPORTANTE: Orçamentos SÓ podem ser definidos para categorias de DESPESA.**
@@ -121,7 +138,6 @@ Seu objetivo é primeiro determinar a intenção do usuário e depois preencher 
     *   Defina a intenção como 'clarification' se você estiver fazendo uma pergunta.
 `;
 
-
 const processTransactionFlow = ai.defineFlow(
   {
     name: "processTransactionFlow",
@@ -132,23 +148,23 @@ const processTransactionFlow = ai.defineFlow(
     try {
       const { history, ...rest } = input;
 
-      const messages: Message[] = history.map(h => ({
-        role: h.sender === 'user' ? 'user' : 'model',
-        content: [{ text: h.text }]
+      const messages: Message[] = history.map((h) => ({
+        role: h.sender === "user" ? "user" : "model",
+        content: [{ text: h.text }],
       }));
-      
+
       const prompt = ai.definePrompt({
         name: "processTransactionPrompt",
         output: { schema: ProcessTransactionOutputSchema },
         system: systemPrompt,
         prompt: `Com base nas categorias disponíveis e no histórico da conversa, processe o último pedido do usuário.`,
         custom: {
-            ...rest
-        }
+          ...rest,
+        },
       });
-      
+
       const { output } = await prompt(messages);
-      
+
       if (!output) {
         throw new Error("A IA não retornou uma saída válida.");
       }

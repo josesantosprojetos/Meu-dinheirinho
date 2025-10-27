@@ -102,6 +102,20 @@
         "description": {
           "type": "string",
           "description": "Description of the transaction."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "description": "The method used for payment.",
+          "enum": [
+            "Pix",
+            "Cartão de Crédito",
+            "Cartão de Débito",
+            "Dinheiro",
+            "Boleto",
+            "Transferência Bancária",
+            "Bolsa Família",
+            "Nu Pay"
+          ]
         }
       },
       "required": [
@@ -110,7 +124,8 @@
         "categoryId",
         "date",
         "amount",
-        "description"
+        "description",
+        "paymentMethod"
       ]
     },
     "Budget": {

@@ -25,7 +25,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
-import { MoreHorizontal } from "lucide-react";
+import { MoreHorizontal, CreditCard } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "../ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 
@@ -107,7 +107,7 @@ export function RecentTransactions({
           </div>
           {!showAll && (
             <div className="ml-auto flex items-center gap-2">
-              <QrCodeScannerDialog categories={categories} onAddTransaction={(t) => onSaveTransaction(t)} />
+              <QrCodeScannerDialog categories={categories} onAddTransaction={(t) => onSaveTransaction(t, undefined)} />
               <AddTransactionDialog
                 categories={categories}
                 onSaveTransaction={onSave}
@@ -143,6 +143,10 @@ export function RecentTransactions({
                     <TableRow key={transaction.id} className={transaction.status === 'deleted' ? 'opacity-50' : ''}>
                       <TableCell>
                         <div className="font-medium">{transaction.description}</div>
+                        <div className="text-xs text-muted-foreground flex items-center gap-1">
+                            <CreditCard className="h-3 w-3" />
+                            {transaction.paymentMethod}
+                        </div>
                       </TableCell>
                       <TableCell className="hidden sm:table-cell">
                         {category && <Badge variant="outline">{category.label}</Badge>}

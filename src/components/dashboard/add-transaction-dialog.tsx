@@ -34,11 +34,23 @@ import type { Category, Transaction } from "@/app/types";
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 
+const paymentMethods = [
+  "Pix",
+  "Cartão de Crédito",
+  "Cartão de Débito",
+  "Dinheiro",
+  "Boleto",
+  "Transferência Bancária",
+  "Bolsa Família",
+  "Nu Pay",
+];
+
 const formSchema = z.object({
   type: z.enum(["income", "expense"]),
   amount: z.coerce.number().positive("O valor deve ser positivo"),
   category: z.string().min(1, "A categoria é obrigatória"),
   description: z.string().min(1, "A descrição é obrigatória"),
+  paymentMethod: z.string().min(1, "O método de pagamento é obrigatório"),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -81,6 +93,7 @@ export function AddTransactionDialog({
       amount: 0,
       category: "",
       description: "",
+      paymentMethod: "",
     },
   });
 
@@ -92,6 +105,7 @@ export function AddTransactionDialog({
         amount: valuesToSet.amount || 0,
         category: valuesToSet.category || "",
         description: valuesToSet.description || "",
+        paymentMethod: valuesToSet.paymentMethod || "",
       });
       setTransactionType(valuesToSet.type || 'expense');
     } else {
@@ -100,6 +114,7 @@ export function AddTransactionDialog({
             amount: 0,
             category: "",
             description: "",
+            paymentMethod: "",
         });
         setTransactionType("expense");
     }
@@ -125,6 +140,7 @@ export function AddTransactionDialog({
             amount: 0,
             category: "",
             description: "",
+            paymentMethod: "",
         });
         setTransactionType("expense");
     }
@@ -228,6 +244,33 @@ export function AddTransactionDialog({
                   <FormControl>
                     <Input placeholder="ex: Compras do mês" {...field} />
                   </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="paymentMethod"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Pago via</FormLabel>
+                  <Select
+                    onValueChange={field.onChange}
+                    value={field.value}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecione o método de pagamento" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {paymentMethods.map((method) => (
+                        <SelectItem key={method} value={method}>
+                          {method}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}

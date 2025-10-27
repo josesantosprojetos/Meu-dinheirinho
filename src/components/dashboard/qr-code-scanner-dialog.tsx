@@ -21,7 +21,7 @@ type TransactionInput = Omit<Transaction, 'id' | 'date' | 'userId' | 'status'>;
 
 interface QrCodeScannerDialogProps {
   categories: Category[];
-  onAddTransaction: (transaction: TransactionInput) => void;
+  onAddTransaction: (transaction: TransactionInput, id?: string) => void;
 }
 
 // Data to be passed to the AddTransactionDialog after scanning
@@ -133,7 +133,8 @@ export function QrCodeScannerDialog({ categories, onAddTransaction }: QrCodeScan
             type: 'expense',
             amount: scannedInfo.amount,
             description: scannedInfo.description,
-            category: ''
+            category: '',
+            paymentMethod: 'Cartão de Crédito', // Default
         } : undefined}
       />
     </>

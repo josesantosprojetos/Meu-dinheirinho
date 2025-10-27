@@ -9,6 +9,7 @@ export type Transaction = {
   amount: number;
   date: Date; // UI components will work with standard Date objects
   description: string;
+  paymentMethod: string;
   userId: string;
   status: 'active' | 'deleted'; // To support soft deletes
 };
