@@ -25,7 +25,7 @@ export default function RootLayout({
     <html lang="pt-BR" suppressHydrationWarning>
       <body
         className={cn(
-          "min-h-screen bg-background font-body antialiased",
+          "min-h-screen font-body antialiased bg-gradient-to-br from-gray-900 via-gray-900 to-teal-950",
           ptSans.variable
         )}
       >
