@@ -1,0 +1,104 @@
+/**
+ * @fileOverview
+ * This ruleset enforces a strict user-ownership model for all data within the FinTrack application.
+ * All data is nested under /users/{userId}, ensuring that each user has a private data tree.
+ *
+ * Data Structure:
+ * - /users/{userId}: Stores user profile information. Only the authenticated user can read and write their own profile.
+ * - /users/{userId}/categories/{categoryId}: Stores categories associated with a specific user. Only the owning user can manage these categories. Each category document denormalizes the `userId` for efficient authorization.
+ * - /users/{userId}/transactions/{transactionId}: Stores transaction data for a user, categorized for financial tracking. Transactions denormalize the `userId` for authorization.
+ * - /users/{userId}/budgets/{budgetId}: Stores budget information for a user. Budgets are linked to categories. The `userId` is denormalized in each budget document for authorization.
+ *
+ * Key Security Decisions:
+ * - User listing is disabled.
+ * - All write operations (create, update, delete) are strictly controlled by user ownership.
+ * - Data validation is relaxed during this prototyping phase, focusing only on authorization-critical fields.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Controls access to user profile documents.
+     * @path /users/{userId}
+     * @allow (create) - User with UID 'user_abc' can create their profile if request.auth.uid == 'user_abc'.
+     * @allow (get, update, delete) - User with UID 'user_abc' can access their profile.
+     * @deny (create) - User with UID 'user_xyz' cannot create a profile with ID 'user_abc'.
+     * @deny (get, update, delete) - User with UID 'user_xyz' cannot access user 'user_abc' profile.
+     * @principle Enforces document ownership; only the authenticated user can manage their own profile.
+     */
+    match /users/{userId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+      function isSignedIn() {
+        return request.auth != null;
+      }
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isSignedIn() && request.auth.uid == userId;
+      allow update: if isOwner(userId);
+      allow delete: if isOwner(userId);
+    }
+
+    /**
+     * @description Controls access to category documents within a user's profile.
+     * @path /users/{userId}/categories/{categoryId}
+     * @allow (create) - User with UID 'user_abc' can create a category under their profile.
+     * @allow (get, list, update, delete) - User with UID 'user_abc' can manage their categories.
+     * @deny (create) - User with UID 'user_xyz' cannot create a category under user 'user_abc's profile.
+     * @deny (get, list, update, delete) - User with UID 'user_xyz' cannot access or modify user 'user_abc's categories.
+     * @principle Enforces document ownership; only the authenticated user can manage their own categories.
+     */
+    match /users/{userId}/categories/{categoryId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+       allow get: if isOwner(userId);
+      allow list: if request.auth.uid == userId;
+      allow create: if request.auth.uid == userId;
+      allow update: if request.auth.uid == userId;
+      allow delete: if request.auth.uid == userId;
+    }
+
+    /**
+     * @description Controls access to transaction documents within a user's profile.
+     * @path /users/{userId}/transactions/{transactionId}
+     * @allow (create) - User with UID 'user_abc' can create a transaction under their profile.
+     * @allow (get, list, update, delete) - User with UID 'user_abc' can manage their transactions.
+     * @deny (create) - User with UID 'user_xyz' cannot create a transaction under user 'user_abc's profile.
+     * @deny (get, list, update, delete) - User with UID 'user_xyz' cannot access or modify user 'user_abc's transactions.
+     * @principle Enforces document ownership; only the authenticated user can manage their own transactions.
+     */
+    match /users/{userId}/transactions/{transactionId} {
+       function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+       allow get: if isOwner(userId);
+      allow list: if request.auth.uid == userId;
+      allow create: if request.auth.uid == userId;
+      allow update: if request.auth.uid == userId;
+      allow delete: if request.auth.uid == userId;
+    }
+
+    /**
+     * @description Controls access to budget documents within a user's profile.
+     * @path /users/{userId}/budgets/{budgetId}
+     * @allow (create) - User with UID 'user_abc' can create a budget under their profile.
+     * @allow (get, list, update, delete) - User with UID 'user_abc' can manage their budgets.
+     * @deny (create) - User with UID 'user_xyz' cannot create a budget under user 'user_abc's profile.
+     * @deny (get, list, update, delete) - User with UID 'user_xyz' cannot access or modify user 'user_abc's budgets.
+     * @principle Enforces document ownership; only the authenticated user can manage their own budgets.
+     */
+    match /users/{userId}/budgets/{budgetId} {
+       function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+       allow get: if isOwner(userId);
+      allow list: if request.auth.uid == userId;
+      allow create: if request.auth.uid == userId;
+      allow update: if request.auth.uid == userId;
+      allow delete: if request.auth.uid == userId;
+    }
+  }
+}
