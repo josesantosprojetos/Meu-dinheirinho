@@ -12,7 +12,7 @@ const ptSans = PT_Sans({
 
 export const metadata: Metadata = {
   title: "FinTrack",
-  description: "Your personal budgeting and expense tracking companion.",
+  description: "Seu companheiro pessoal de orçamento e controle de despesas.",
 };
 
 export default function RootLayout({
@@ -21,13 +21,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap" rel="stylesheet" />
-      </head>
-      <body className={cn("min-h-screen bg-background font-body antialiased", ptSans.variable)}>
+    <html lang="pt-BR" suppressHydrationWarning>
+      <body
+        className={cn(
+          "min-h-screen bg-background font-body antialiased",
+          ptSans.variable
+        )}
+      >
         {children}
         <Toaster />
       </body>

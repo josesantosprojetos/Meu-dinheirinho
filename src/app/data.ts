@@ -13,7 +13,7 @@ import type { Budget, Category, Transaction } from "./types";
 export const categories: Category[] = [
   {
     value: "salary",
-    label: "Salary",
+    label: "Salário",
     icon: Briefcase,
     color: "hsl(var(--chart-1))",
     type: "income",
@@ -27,42 +27,42 @@ export const categories: Category[] = [
   },
   {
     value: "groceries",
-    label: "Groceries",
+    label: "Supermercado",
     icon: ShoppingCart,
     color: "hsl(var(--chart-1))",
     type: "expense",
   },
   {
     value: "transportation",
-    label: "Transportation",
+    label: "Transporte",
     icon: Car,
     color: "hsl(var(--chart-2))",
     type: "expense",
   },
   {
     value: "entertainment",
-    label: "Entertainment",
+    label: "Lazer",
     icon: Ticket,
     color: "hsl(var(--chart-3))",
     type: "expense",
   },
   {
     value: "health",
-    label: "Health",
+    label: "Saúde",
     icon: HeartPulse,
     color: "hsl(var(--chart-4))",
     type: "expense",
   },
   {
     value: "housing",
-    label: "Housing",
+    label: "Moradia",
     icon: Home,
     color: "hsl(var(--chart-5))",
     type: "expense",
   },
   {
     value: "utilities",
-    label: "Utilities",
+    label: "Contas",
     icon: Zap,
     color: "hsl(var(--chart-1))",
     type: "expense",
@@ -76,7 +76,7 @@ export const initialTransactions: Transaction[] = [
     category: "salary",
     amount: 5000,
     date: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
-    description: "Monthly Salary",
+    description: "Salário Mensal",
   },
   {
     id: "2",
@@ -84,7 +84,7 @@ export const initialTransactions: Transaction[] = [
     category: "housing",
     amount: 1500,
     date: new Date(new Date().getFullYear(), new Date().getMonth(), 2),
-    description: "Rent Payment",
+    description: "Pagamento do Aluguel",
   },
   {
     id: "3",
@@ -92,7 +92,7 @@ export const initialTransactions: Transaction[] = [
     category: "groceries",
     amount: 350,
     date: new Date(new Date().getFullYear(), new Date().getMonth(), 5),
-    description: "Weekly Groceries",
+    description: "Compras da Semana",
   },
   {
     id: "4",
@@ -100,7 +100,7 @@ export const initialTransactions: Transaction[] = [
     category: "utilities",
     amount: 120,
     date: new Date(new Date().getFullYear(), new Date().getMonth(), 7),
-    description: "Electricity Bill",
+    description: "Conta de Luz",
   },
   {
     id: "5",
@@ -108,7 +108,7 @@ export const initialTransactions: Transaction[] = [
     category: "transportation",
     amount: 80,
     date: new Date(new Date().getFullYear(), new Date().getMonth(), 10),
-    description: "Gasoline",
+    description: "Gasolina",
   },
   {
     id: "6",
@@ -116,7 +116,7 @@ export const initialTransactions: Transaction[] = [
     category: "entertainment",
     amount: 50,
     date: new Date(new Date().getFullYear(), new Date().getMonth(), 12),
-    description: "Movie night",
+    description: "Noite de cinema",
   },
   {
     id: "7",
@@ -124,7 +124,7 @@ export const initialTransactions: Transaction[] = [
     category: "freelance",
     amount: 750,
     date: new Date(new Date().getFullYear(), new Date().getMonth(), 15),
-    description: "Web Design Project",
+    description: "Projeto de Web Design",
   },
   {
     id: "8",
@@ -132,7 +132,7 @@ export const initialTransactions: Transaction[] = [
     category: "health",
     amount: 60,
     date: new Date(new Date().getFullYear(), new Date().getMonth(), 18),
-    description: "Pharmacy",
+    description: "Farmácia",
   },
   {
     id: "9",
@@ -140,7 +140,7 @@ export const initialTransactions: Transaction[] = [
     category: "groceries",
     amount: 120,
     date: new Date(new Date().getFullYear(), new Date().getMonth(), 19),
-    description: "Weekend shopping",
+    description: "Compras do final de semana",
   },
 ];
 
