@@ -2,7 +2,7 @@
 
 import { useUser } from '@/firebase';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
 import { Dashboard } from "@/components/dashboard/dashboard";
 import { Skeleton } from '@/components/ui/skeleton';
@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 export default function HomePage() {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
+  const [activeTab, setActiveTab] = useState('dashboard');
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -36,8 +37,8 @@ export default function HomePage() {
   }
 
   return (
-    <DashboardLayout>
-      <Dashboard />
+    <DashboardLayout activeTab={activeTab} setActiveTab={setActiveTab}>
+      {(setActiveTab) => <Dashboard activeTab={activeTab} setActiveTab={setActiveTab} />}
     </DashboardLayout>
   );
 }

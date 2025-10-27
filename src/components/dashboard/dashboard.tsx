@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { categories } from "@/app/data";
 import { MainDashboard } from "./main-dashboard";
@@ -11,7 +11,12 @@ import type { Transaction, TransactionFirestore, Budget } from "@/app/types";
 import { addTransaction, updateBudgets } from "@/app/services/firestore-service";
 import { Skeleton } from "../ui/skeleton";
 
-export function Dashboard() {
+interface DashboardProps {
+  activeTab: string;
+  setActiveTab: (tab: string) => void;
+}
+
+export function Dashboard({ activeTab, setActiveTab }: DashboardProps) {
   const { user } = useUser();
   const firestore = useFirestore();
   const [currentMonth] = useState(new Date().getMonth());
@@ -100,7 +105,7 @@ export function Dashboard() {
   }
 
   return (
-    <Tabs defaultValue="dashboard">
+    <Tabs value={activeTab} onValueChange={setActiveTab}>
       <div className="flex items-center">
         <TabsList>
           <TabsTrigger value="dashboard">Painel</TabsTrigger>
