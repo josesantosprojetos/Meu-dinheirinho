@@ -14,6 +14,7 @@ import {
   Globe,
   Utensils,
   PawPrint,
+  ShoppingBag,
 } from "lucide-react";
 import type { Category } from "./types";
 
@@ -32,6 +33,13 @@ export const categories: Category[] = [
     label: "Freelance",
     icon: PenTool,
     color: "hsl(var(--chart-2))",
+    type: "income",
+  },
+  {
+    value: "sales",
+    label: "Vendas",
+    icon: ShoppingBag,
+    color: "hsl(var(--chart-3))",
     type: "income",
   },
   {
