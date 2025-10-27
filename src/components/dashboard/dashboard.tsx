@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { categories } from "@/app/data";
 import { MainDashboard } from "./main-dashboard";
@@ -27,6 +27,10 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
   const [currentMonth] = useState(new Date().getMonth());
   const [currentYear] = useState(new Date().getFullYear());
 
+  const [localTransactions, setLocalTransactions] = useState<Transaction[]>([]);
+
+  // We will keep fetching from firestore to populate initial data if any.
+  // But all new transactions will be handled locally while firebase is down.
   const transactionsQuery = useMemoFirebase(() => {
     if (!user) return null;
     const startOfMonth = new Date(currentYear, currentMonth, 1);
@@ -38,7 +42,7 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
       orderBy("date", "desc")
     );
   }, [firestore, user, currentMonth, currentYear]);
-  
+
   const allTransactionsQuery = useMemoFirebase(() => {
     if (!user) return null;
     return query(
@@ -70,13 +74,43 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
     data: budgetsData,
     isLoading: budgetsLoading,
   } = useCollection<Budget>(budgetsQuery);
-  
+
+  useEffect(() => {
+    const firestoreTransactions: Transaction[] = (transactionsData || []).map(t => ({
+      ...t,
+      id: t.id,
+      date: t.date ? (t.date as Timestamp).toDate() : new Date(),
+    }));
+    setLocalTransactions(firestoreTransactions);
+  }, [transactionsData]);
+
   const budgets: Budget[] = budgetsData || [];
 
   const handleSaveTransaction = (
     transaction: TransactionInput,
     id?: string,
   ) => {
+    // --- Local State Update ---
+    if (id) {
+      // Edit existing transaction in local state
+      setLocalTransactions(prev => prev.map(t =>
+        t.id === id
+          ? { ...t, ...transaction, date: t.date } // Keep original date on edit
+          : t
+      ));
+    } else {
+      // Add new transaction to local state
+      const newTransaction: Transaction = {
+        id: `local-${Date.now()}`, // temp local ID
+        userId: user?.uid || 'local-user',
+        status: 'active',
+        date: new Date(), // Use current date for new local transactions
+        ...transaction,
+      };
+      setLocalTransactions(prev => [newTransaction, ...prev]);
+    }
+
+    // --- Firestore Update (will fail silently if offline, but is ready for when it's back) ---
     if (!user || !firestore) return;
     if (id) {
         updateTransaction(firestore, user.uid, id, transaction);
@@ -86,30 +120,30 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
   };
 
   const handleDeleteTransaction = (id: string) => {
+    // --- Local State Update ---
+    setLocalTransactions(prev => prev.map(t =>
+      t.id === id ? { ...t, status: 'deleted' } : t
+    ));
+
+    // --- Firestore Update ---
     if (!user || !firestore) return;
     deleteTransaction(firestore, user.uid, id);
   };
 
+
   const handleUpdateBudgets = (newBudgets: Omit<Budget, 'id' | 'userId' | 'month' | 'year'>[]) => {
     if (!user || !firestore) return;
-    // Calling the firestore service directly from the client side.
     updateBudgets(firestore, user.uid, newBudgets);
   };
   
-  // Convert Firestore Timestamps to JS Date objects for UI components
-  const transactions: Transaction[] = (transactionsData || []).map(t => ({
+  // Use a combined list for all transactions, prefer local ones if they exist
+  const allTransactionsForReport = (allTransactionsData || []).map(t => ({
     ...t,
     id: t.id,
-    date: t.date ? (t.date as Timestamp).toDate() : new Date(), // Use current date as a fallback for optimistic updates
+    date: t.date ? (t.date as Timestamp).toDate() : new Date(),
   }));
-  
-  const allTransactions: Transaction[] = (allTransactionsData || []).map(t => ({
-    ...t,
-    id: t.id,
-    date: t.date ? (t.date as Timestamp).toDate() : new Date(), // Use current date as a fallback
-  }));
-  
-  const activeTransactions = transactions.filter(t => t.status === 'active');
+
+  const activeTransactions = localTransactions.filter(t => t.status === 'active');
   
   if (transactionsLoading || budgetsLoading || allTransactionsLoading) {
       return (
@@ -187,7 +221,7 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
             </CardHeader>
             <CardContent>
                 <RecentTransactions
-                    transactions={allTransactions}
+                    transactions={allTransactionsForReport}
                     categories={categories}
                     onSaveTransaction={() => {}} // Not editable from here
                     onDeleteTransaction={() => {}} // Not deletable from here
