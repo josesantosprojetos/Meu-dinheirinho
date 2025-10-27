@@ -44,9 +44,12 @@ export function Dashboard() {
   } = useCollection<TransactionFirestore>(transactionsQuery);
 
   const {
-    data: budgets,
+    data: budgetsData,
     isLoading: budgetsLoading,
-  } = useCollection<Omit<Budget, 'id'>>(budgetsQuery);
+  } = useCollection<Budget>(budgetsQuery);
+  
+  const budgets: Budget[] = budgetsData || [];
+
 
   const handleAddTransaction = (
     transaction: Omit<Transaction, "id" | "date" | "userId">
@@ -63,6 +66,7 @@ export function Dashboard() {
   // Convert Firestore Timestamps to JS Date objects for UI components
   const transactions: Transaction[] = (transactionsData || []).map(t => ({
     ...t,
+    id: t.id,
     date: (t.date as Timestamp).toDate(),
   }));
   
@@ -106,14 +110,14 @@ export function Dashboard() {
       <TabsContent value="dashboard">
         <MainDashboard
           transactions={transactions}
-          budgets={budgets || []}
+          budgets={budgets}
           categories={categories}
           onAddTransaction={handleAddTransaction}
         />
       </TabsContent>
       <TabsContent value="budgets">
         <BudgetView
-          budgets={budgets || []}
+          budgets={budgets}
           categories={categories.filter((c) => c.type === "expense")}
           onUpdateBudgets={handleUpdateBudgets}
         />
