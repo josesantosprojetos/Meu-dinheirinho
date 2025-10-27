@@ -19,7 +19,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Logo } from '@/components/logo';
 import Link from 'next/link';
 import { useAuth } from '@/firebase';
-import { createUserWithEmailAndPassword, updateProfile, AuthError } from 'firebase/auth';
+import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 
 const formSchema = z.object({
   firstName: z.string().min(1, 'O nome é obrigatório'),
@@ -67,7 +67,7 @@ export default function SignupPage() {
       });
       router.push('/');
     } catch (error: any) {
-      console.error(error);
+      console.error("Firebase Signup Error:", error);
       let description = 'Ocorreu um erro ao criar sua conta. Tente novamente.';
       
       if (error.code) {

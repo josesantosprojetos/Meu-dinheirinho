@@ -19,7 +19,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Logo } from '@/components/logo';
 import Link from 'next/link';
 import { useAuth } from '@/firebase';
-import { signInWithEmailAndPassword, AuthError } from 'firebase/auth';
+import { signInWithEmailAndPassword } from 'firebase/auth';
 
 const formSchema = z.object({
   email: z.string().email('E-mail inválido'),
@@ -59,10 +59,9 @@ export default function LoginPage() {
       });
       router.push('/');
     } catch (error: any) {
-      console.error(error);
-      let description = 'Ocorreu um erro ao tentar fazer o login. Verifique sua conexão e tente novamente.';
+      console.error("Firebase Login Error:", error);
+      let description = 'Ocorreu um erro desconhecido durante o login. Verifique sua conexão e tente novamente.';
       
-      // Handle Firebase Auth errors
       if (error.code) {
         switch (error.code) {
           case 'auth/user-not-found':
@@ -79,11 +78,9 @@ export default function LoginPage() {
           case 'auth/too-many-requests':
             description = 'Acesso bloqueado temporariamente devido a muitas tentativas. Tente novamente mais tarde.';
             break;
+
           case 'auth/network-request-failed':
             description = 'Falha de conexão. Verifique sua internet e tente novamente.';
-            break;
-          default:
-            description = "Ocorreu um erro desconhecido durante o login."
             break;
         }
       }
