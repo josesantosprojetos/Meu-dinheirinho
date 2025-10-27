@@ -100,13 +100,13 @@ export function Dashboard({ activeTab, setActiveTab }: DashboardProps) {
   const transactions: Transaction[] = (transactionsData || []).map(t => ({
     ...t,
     id: t.id,
-    date: (t.date as Timestamp).toDate(),
+    date: t.date ? (t.date as Timestamp).toDate() : new Date(), // Use current date as a fallback for optimistic updates
   }));
   
   const allTransactions: Transaction[] = (allTransactionsData || []).map(t => ({
     ...t,
     id: t.id,
-    date: (t.date as Timestamp).toDate(),
+    date: t.date ? (t.date as Timestamp).toDate() : new Date(), // Use current date as a fallback
   }));
   
   const activeTransactions = transactions.filter(t => t.status === 'active');
