@@ -27,6 +27,8 @@ import { cn } from '@/lib/utils';
 import Image from 'next/image';
 import { useAuth, useUser } from '@/firebase';
 import type { ReactNode } from 'react';
+import { ThemeToggle } from '../theme-toggle';
+import { Badge } from '../ui/badge';
 
 type AdminDashboardLayoutProps = {
   children: ReactNode;
@@ -55,7 +57,7 @@ export function AdminDashboardLayout({ children }: AdminDashboardLayoutProps) {
 
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
-      <div className="hidden border-r bg-background md:block">
+      <div className="hidden border-r bg-muted/40 md:block">
         <div className="flex h-full max-h-screen flex-col gap-2">
           <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
             <Logo />
@@ -146,6 +148,9 @@ export function AdminDashboardLayout({ children }: AdminDashboardLayoutProps) {
                 <LogOut className="mr-2 h-4 w-4" />
                 <span>Voltar ao App</span>
               </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <ThemeToggle />
+              <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleLogout}>
                 <LogOut className="mr-2 h-4 w-4" />
                 <span>Sair</span>
@@ -159,14 +164,4 @@ export function AdminDashboardLayout({ children }: AdminDashboardLayoutProps) {
       </div>
     </div>
   );
-}
-
-// Pequeno componente de badge para ficar mais claro que é um painel admin
-function Badge({className, ...props}: React.HTMLAttributes<HTMLDivElement> & {variant?: "default" | "secondary" | "destructive" | "outline" | null | undefined}) {
-    return <div className={cn("inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2", {
-        "border-transparent bg-primary text-primary-foreground hover:bg-primary/80": props.variant === "default",
-        "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80": props.variant === "secondary",
-        "border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80": props.variant === "destructive",
-        "text-foreground": props.variant === "outline"
-    }, className)} {...props} />
 }

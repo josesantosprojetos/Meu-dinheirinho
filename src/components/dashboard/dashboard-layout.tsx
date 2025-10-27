@@ -28,6 +28,7 @@ import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { useAuth, useUser } from "@/firebase";
 import type { ReactNode } from 'react';
+import { ThemeToggle } from "../theme-toggle";
 
 type DashboardLayoutProps = {
   children: (setActiveTab: (tab: string) => void) => ReactNode;
@@ -49,7 +50,9 @@ export function DashboardLayout({ children, activeTab, setActiveTab }: Dashboard
   ];
 
   const handleLogout = async () => {
-    await signOut(auth);
+    if (auth) {
+      await signOut(auth);
+    }
     router.push('/login');
   };
 
@@ -62,7 +65,7 @@ export function DashboardLayout({ children, activeTab, setActiveTab }: Dashboard
 
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
-      <div className="hidden border-r bg-background md:block">
+      <div className="hidden border-r bg-muted/40 md:block">
         <div className="flex h-full max-h-screen flex-col gap-2">
           <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
             <Logo />
@@ -150,6 +153,8 @@ export function DashboardLayout({ children, activeTab, setActiveTab }: Dashboard
                 <Settings className="mr-2 h-4 w-4" />
                 <span>Configurações</span>
               </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <ThemeToggle />
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleLogout}>
                 <LogOut className="mr-2 h-4 w-4" />
