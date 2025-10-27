@@ -16,7 +16,7 @@ import type { Budget, Transaction } from '@/app/types';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 
-type TransactionInput = Omit<Transaction, 'id' | 'date' | 'userId'>;
+type TransactionInput = Omit<Transaction, 'id' | 'date' | 'userId' | 'status'>;
 
 export function addTransaction(
   db: Firestore,
@@ -26,6 +26,7 @@ export function addTransaction(
   const transactionWithMeta = {
     ...transaction,
     userId,
+    status: 'active' as const,
     date: serverTimestamp(),
   };
 
@@ -39,6 +40,41 @@ export function addTransaction(
     errorEmitter.emit('permission-error', permissionError);
   });
 }
+
+export function updateTransaction(
+    db: Firestore,
+    userId: string,
+    transactionId: string,
+    transaction: Partial<TransactionInput>
+) {
+    const docRef = doc(db, `users/${userId}/transactions`, transactionId);
+    updateDoc(docRef, transaction).catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+            path: docRef.path,
+            operation: 'update',
+            requestResourceData: transaction,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+    });
+}
+
+export function deleteTransaction(
+    db: Firestore,
+    userId: string,
+    transactionId: string
+) {
+    const docRef = doc(db, `users/${userId}/transactions`, transactionId);
+    const updateData = { status: 'deleted' };
+    updateDoc(docRef, updateData).catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+            path: docRef.path,
+            operation: 'update',
+            requestResourceData: updateData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+    });
+}
+
 
 type BudgetInput = Omit<Budget, 'id' | 'userId' | 'month' | 'year'>;
 

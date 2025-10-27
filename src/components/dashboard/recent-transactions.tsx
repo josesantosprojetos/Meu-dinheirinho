@@ -18,18 +18,42 @@ import type { Transaction, Category } from "@/app/types";
 import { AddTransactionDialog } from "./add-transaction-dialog";
 import { Button } from "../ui/button";
 import { QrCodeScannerDialog } from "./qr-code-scanner-dialog";
+import { useState } from "react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "../ui/dropdown-menu";
+import { MoreHorizontal } from "lucide-react";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "../ui/alert-dialog";
+import { useToast } from "@/hooks/use-toast";
+
+
+type TransactionInput = Omit<Transaction, "id" | "date" | "userId" | "status">;
 
 interface RecentTransactionsProps {
   transactions: Transaction[];
   categories: Category[];
-  onAddTransaction: (transaction: Omit<Transaction, "id" | "date" | "userId">) => void;
+  onSaveTransaction: (transaction: TransactionInput, id?: string) => void;
+  onDeleteTransaction: (id: string) => void;
+  showAll?: boolean; // To show all transactions including deleted ones in reports
 }
 
 export function RecentTransactions({
   transactions,
   categories,
-  onAddTransaction,
+  onSaveTransaction,
+  onDeleteTransaction,
+  showAll = false,
 }: RecentTransactionsProps) {
+  const [transactionToEdit, setTransactionToEdit] = useState<Transaction | undefined>(undefined);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [deleteAlertOpen, setDeleteAlertOpen] = useState(false);
+  const [transactionToDelete, setTransactionToDelete] = useState<string | null>(null);
+
+  const { toast } = useToast();
+
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat("pt-BR", {
       style: "currency",
@@ -41,73 +65,163 @@ export function RecentTransactions({
     return categories.find((c) => c.value === value);
   };
 
+  const handleEdit = (transaction: Transaction) => {
+    setTransactionToEdit(transaction);
+    setIsEditModalOpen(true);
+  };
+
+  const handleDeleteRequest = (id: string) => {
+    setTransactionToDelete(id);
+    setDeleteAlertOpen(true);
+  };
+
+  const confirmDelete = () => {
+    if (transactionToDelete) {
+        onDeleteTransaction(transactionToDelete);
+        toast({
+            title: "Transação Excluída",
+            description: "A transação foi marcada como excluída.",
+        });
+    }
+    setDeleteAlertOpen(false);
+    setTransactionToDelete(null);
+  };
+
+  const onSave = (transaction: TransactionInput, id?: string) => {
+    onSaveTransaction(transaction, id);
+    setIsEditModalOpen(false);
+    setTransactionToEdit(undefined);
+  }
+
+  const filteredTransactions = showAll ? transactions : transactions.filter(t => t.status === 'active');
+
   return (
-    <Card className="col-span-full">
-      <CardHeader className="flex flex-row items-center">
-        <div className="grid gap-2">
-          <CardTitle>Transações Recentes</CardTitle>
-          <CardDescription>
-            Suas últimas movimentações financeiras deste mês.
-          </CardDescription>
-        </div>
-        <div className="ml-auto flex items-center gap-2">
-          <QrCodeScannerDialog categories={categories} onAddTransaction={onAddTransaction} />
-          <AddTransactionDialog
-            categories={categories}
-            onAddTransaction={onAddTransaction}
-          >
-            <Button size="sm" className="h-8 gap-1">
-              Adicionar
-            </Button>
-          </AddTransactionDialog>
-        </div>
-      </CardHeader>
-      <CardContent>
-        {transactions.length === 0 ? (
-          <div className="text-center text-muted-foreground py-8">
-            Nenhuma transação registrada este mês.
+    <>
+      <Card className="col-span-full">
+        <CardHeader className="flex flex-row items-center">
+          <div className="grid gap-2">
+            <CardTitle>Transações Recentes</CardTitle>
+            <CardDescription>
+              {showAll ? "Histórico completo de todas as movimentações." : "Suas últimas movimentações financeiras deste mês."}
+            </CardDescription>
           </div>
-        ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Descrição</TableHead>
-                <TableHead className="hidden sm:table-cell">Categoria</TableHead>
-                <TableHead className="hidden md:table-cell">Data</TableHead>
-                <TableHead className="text-right">Valor</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {transactions.map((transaction) => {
-                const category = getCategory(transaction.category);
-                return (
-                  <TableRow key={transaction.id}>
-                    <TableCell>
-                      <div className="font-medium">{transaction.description}</div>
-                    </TableCell>
-                    <TableCell className="hidden sm:table-cell">
-                      {category && <Badge variant="outline">{category.label}</Badge>}
-                    </TableCell>
-                    <TableCell className="hidden md:table-cell">
-                      {new Date(transaction.date).toLocaleDateString("pt-BR")}
-                    </TableCell>
-                    <TableCell
-                      className={`text-right font-medium ${
-                        transaction.type === "income"
-                          ? "text-green-500"
-                          : ""
-                      }`}
-                    >
-                      {transaction.type === "expense" && "-"}
-                      {formatCurrency(transaction.amount)}
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        )}
-      </CardContent>
-    </Card>
+          {!showAll && (
+            <div className="ml-auto flex items-center gap-2">
+              <QrCodeScannerDialog categories={categories} onAddTransaction={(t) => onSaveTransaction(t)} />
+              <AddTransactionDialog
+                categories={categories}
+                onSaveTransaction={onSave}
+              >
+                <Button size="sm" className="h-8 gap-1">
+                  Adicionar
+                </Button>
+              </AddTransactionDialog>
+            </div>
+          )}
+        </CardHeader>
+        <CardContent>
+          {filteredTransactions.length === 0 ? (
+            <div className="text-center text-muted-foreground py-8">
+              Nenhuma transação registrada.
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Descrição</TableHead>
+                  <TableHead className="hidden sm:table-cell">Categoria</TableHead>
+                  {showAll && <TableHead>Status</TableHead>}
+                  <TableHead className="hidden md:table-cell">Data</TableHead>
+                  <TableHead className="text-right">Valor</TableHead>
+                  {!showAll && <TableHead className="w-[50px] text-right">Ações</TableHead>}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredTransactions.map((transaction) => {
+                  const category = getCategory(transaction.category);
+                  return (
+                    <TableRow key={transaction.id} className={transaction.status === 'deleted' ? 'opacity-50' : ''}>
+                      <TableCell>
+                        <div className="font-medium">{transaction.description}</div>
+                      </TableCell>
+                      <TableCell className="hidden sm:table-cell">
+                        {category && <Badge variant="outline">{category.label}</Badge>}
+                      </TableCell>
+                       {showAll && (
+                        <TableCell>
+                          {transaction.status === 'deleted' ? (
+                            <Badge variant="destructive">Apagado</Badge>
+                          ) : (
+                            <Badge variant="secondary">Ativo</Badge>
+                          )}
+                        </TableCell>
+                      )}
+                      <TableCell className="hidden md:table-cell">
+                        {new Date(transaction.date).toLocaleDateString("pt-BR")}
+                      </TableCell>
+                      <TableCell
+                        className={`text-right font-medium ${
+                          transaction.type === "income"
+                            ? "text-green-500"
+                            : ""
+                        }`}
+                      >
+                        {transaction.type === "expense" && transaction.status === 'active' && "-"}
+                        {formatCurrency(transaction.amount)}
+                      </TableCell>
+                      {!showAll && (
+                        <TableCell className="text-right">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" className="h-8 w-8 p-0">
+                                <span className="sr-only">Abrir menu</span>
+                                <MoreHorizontal className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem onClick={() => handleEdit(transaction)}>
+                                Editar
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleDeleteRequest(transaction.id)}>
+                                Excluir
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </TableCell>
+                      )}
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+      
+      {/* Edit Dialog */}
+      <AddTransactionDialog
+        categories={categories}
+        onSaveTransaction={onSave}
+        open={isEditModalOpen}
+        onOpenChange={setIsEditModalOpen}
+        transactionToEdit={transactionToEdit}
+      />
+
+      {/* Delete Confirmation Dialog */}
+       <AlertDialog open={deleteAlertOpen} onOpenChange={setDeleteAlertOpen}>
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                    <AlertDialogTitle>Você tem certeza?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                        Esta ação marcará a transação como excluída. Ela ainda aparecerá nos relatórios, mas não será contabilizada nos totais. Você não poderá desfazer esta ação.
+                    </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                    <AlertDialogAction onClick={confirmDelete}>Confirmar</AlertDialogAction>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
+    </>
   );
 }

@@ -4,18 +4,22 @@ import { SpendingChart } from "./spending-chart";
 import { RecentTransactions } from "./recent-transactions";
 import { AiInsights } from "./ai-insights";
 
+type TransactionInput = Omit<Transaction, "id" | "date" | "userId" | "status">;
+
 interface MainDashboardProps {
   transactions: Transaction[];
   budgets: Budget[];
   categories: Category[];
-  onAddTransaction: (transaction: Omit<Transaction, "id" | "date" | "userId">) => void;
+  onSaveTransaction: (transaction: TransactionInput, id?: string) => void;
+  onDeleteTransaction: (id: string) => void;
 }
 
 export function MainDashboard({
   transactions,
   budgets,
   categories,
-  onAddTransaction,
+  onSaveTransaction,
+  onDeleteTransaction,
 }: MainDashboardProps) {
 
   return (
@@ -30,7 +34,8 @@ export function MainDashboard({
       <RecentTransactions
         transactions={transactions.slice(0, 5)}
         categories={categories}
-        onAddTransaction={onAddTransaction}
+        onSaveTransaction={onSaveTransaction}
+        onDeleteTransaction={onDeleteTransaction}
       />
     </div>
   );

@@ -42,32 +42,37 @@ const formSchema = z.object({
 });
 
 type FormValues = z.infer<typeof formSchema>;
+type TransactionInput = Omit<Transaction, "id" | "date" | "userId" | "status">;
 
 interface AddTransactionDialogProps {
   children?: React.ReactNode;
   categories: Category[];
-  onAddTransaction: (transaction: Omit<Transaction, "id" | "date" | "userId">) => void;
+  onSaveTransaction: (transaction: TransactionInput, id?: string) => void;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   initialValues?: Partial<FormValues>;
+  transactionToEdit?: Transaction;
 }
 
 export function AddTransactionDialog({
   children,
   categories,
-  onAddTransaction,
+  onSaveTransaction,
   open: controlledOpen,
   onOpenChange: setControlledOpen,
-  initialValues
+  initialValues,
+  transactionToEdit,
 }: AddTransactionDialogProps) {
   const [internalOpen, setInternalOpen] = useState(false);
   const open = controlledOpen ?? internalOpen;
   const setOpen = setControlledOpen ?? setInternalOpen;
   
   const [transactionType, setTransactionType] = useState<"income" | "expense">(
-    initialValues?.type || "expense"
+    initialValues?.type || transactionToEdit?.type || "expense"
   );
   const { toast } = useToast();
+
+  const isEditMode = !!transactionToEdit;
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -76,62 +81,64 @@ export function AddTransactionDialog({
       amount: 0,
       category: "",
       description: "",
-      ...initialValues,
     },
   });
 
   useEffect(() => {
-    if (initialValues) {
+    const valuesToSet = transactionToEdit || initialValues;
+    if (valuesToSet) {
       form.reset({
-        type: "expense",
-        amount: 0,
-        category: "",
-        description: "",
-        ...initialValues
+        type: valuesToSet.type || "expense",
+        amount: valuesToSet.amount || 0,
+        category: valuesToSet.category || "",
+        description: valuesToSet.description || "",
       });
-      setTransactionType(initialValues.type || 'expense');
+      setTransactionType(valuesToSet.type || 'expense');
+    } else {
+        form.reset({
+            type: "expense",
+            amount: 0,
+            category: "",
+            description: "",
+        });
+        setTransactionType("expense");
     }
-  }, [initialValues, form]);
+  }, [initialValues, transactionToEdit, form, open]);
 
 
   const filteredCategories = categories.filter(c => c.type === transactionType);
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    onAddTransaction(values);
+    onSaveTransaction(values, transactionToEdit?.id);
     const formattedAmount = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(values.amount);
     toast({
-        title: "Transação Adicionada",
-        description: `Sua ${values.type === 'income' ? 'receita' : 'despesa'} de ${formattedAmount} foi registrada.`,
+        title: isEditMode ? "Transação Atualizada" : "Transação Adicionada",
+        description: `Sua ${values.type === 'income' ? 'receita' : 'despesa'} de ${formattedAmount} foi ${isEditMode ? 'atualizada' : 'registrada'}.`,
     });
     setOpen(false);
-    form.reset({
-      type: "expense",
-      amount: 0,
-      category: "",
-      description: "",
-    });
-    setTransactionType("expense");
+  }
+  
+  const handleOpenChange = (isOpen: boolean) => {
+    if (!isOpen) {
+        form.reset({
+            type: "expense",
+            amount: 0,
+            category: "",
+            description: "",
+        });
+        setTransactionType("expense");
+    }
+    setOpen(isOpen);
   }
 
   return (
-    <Dialog open={open} onOpenChange={(isOpen) => {
-        if (!isOpen) {
-            form.reset({
-                type: "expense",
-                amount: 0,
-                category: "",
-                description: "",
-            });
-            setTransactionType("expense");
-        }
-        setOpen(isOpen);
-    }}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       {children && <DialogTrigger asChild>{children}</DialogTrigger>}
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Adicionar Transação</DialogTitle>
+          <DialogTitle>{isEditMode ? "Editar Transação" : "Adicionar Transação"}</DialogTitle>
           <DialogDescription>
-            Adicione uma nova receita ou despesa aos seus registros.
+            {isEditMode ? "Altere os detalhes da sua transação." : "Adicione uma nova receita ou despesa aos seus registros."}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -226,7 +233,7 @@ export function AddTransactionDialog({
               )}
             />
             <DialogFooter>
-              <Button type="submit">Adicionar Transação</Button>
+              <Button type="submit">{isEditMode ? "Salvar Alterações" : "Adicionar Transação"}</Button>
             </DialogFooter>
           </form>
         </Form>

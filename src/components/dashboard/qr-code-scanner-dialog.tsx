@@ -17,9 +17,11 @@ import { Html5QrcodeScanner, Html5QrcodeError, Html5QrcodeResult } from "html5-q
 import type { Transaction, Category } from "@/app/types";
 import { AddTransactionDialog } from "./add-transaction-dialog";
 
+type TransactionInput = Omit<Transaction, 'id' | 'date' | 'userId' | 'status'>;
+
 interface QrCodeScannerDialogProps {
   categories: Category[];
-  onAddTransaction: (transaction: Omit<Transaction, "id" | "date" | "userId">) => void;
+  onAddTransaction: (transaction: TransactionInput) => void;
 }
 
 // Data to be passed to the AddTransactionDialog after scanning
@@ -91,6 +93,11 @@ export function QrCodeScannerDialog({ categories, onAddTransaction }: QrCodeScan
     setScannedInfo(null);
   }
 
+  const handleSave = (transaction: TransactionInput) => {
+    onAddTransaction(transaction);
+    onDialogClose();
+  }
+
   return (
     <>
       <Dialog open={openScanner} onOpenChange={setOpenScanner}>
@@ -119,7 +126,7 @@ export function QrCodeScannerDialog({ categories, onAddTransaction }: QrCodeScan
       {/* This AddTransactionDialog is now controlled by the state from the QR scan */}
       <AddTransactionDialog
         categories={categories}
-        onAddTransaction={onAddTransaction}
+        onSaveTransaction={handleSave}
         open={!!scannedInfo}
         onOpenChange={(isOpen) => !isOpen && onDialogClose()}
         initialValues={scannedInfo ? {

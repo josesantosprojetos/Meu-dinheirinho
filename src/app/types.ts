@@ -10,6 +10,7 @@ export type Transaction = {
   date: Date; // UI components will work with standard Date objects
   description: string;
   userId: string;
+  status: 'active' | 'deleted'; // To support soft deletes
 };
 
 // This type represents the data structure as it is stored in Firestore

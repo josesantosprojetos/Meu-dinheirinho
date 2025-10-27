@@ -8,7 +8,7 @@ import { BudgetView } from "./budget-view";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection, query, where, orderBy, Timestamp } from "firebase/firestore";
 import type { Transaction, TransactionFirestore, Budget } from "@/app/types";
-import { addTransaction, updateBudgets } from "@/app/services/firestore-service";
+import { addTransaction, updateBudgets, updateTransaction, deleteTransaction } from "@/app/services/firestore-service";
 import { Skeleton } from "../ui/skeleton";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../ui/card";
 import { BarChart3, WandSparkles } from "lucide-react";
@@ -19,6 +19,8 @@ interface DashboardProps {
   activeTab: string;
   setActiveTab: (tab: string) => void;
 }
+
+type TransactionInput = Omit<Transaction, "id" | "date" | "userId" | 'status'>;
 
 export function Dashboard({ activeTab, setActiveTab }: DashboardProps) {
   const { user } = useUser();
@@ -37,6 +39,14 @@ export function Dashboard({ activeTab, setActiveTab }: DashboardProps) {
       orderBy("date", "desc")
     );
   }, [firestore, user, currentMonth, currentYear]);
+  
+  const allTransactionsQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    return query(
+      collection(firestore, `users/${user.uid}/transactions`),
+      orderBy("date", "desc")
+    );
+  }, [firestore, user]);
 
   const budgetsQuery = useMemoFirebase(() => {
     if (!user) return null;
@@ -53,18 +63,32 @@ export function Dashboard({ activeTab, setActiveTab }: DashboardProps) {
   } = useCollection<TransactionFirestore>(transactionsQuery);
 
   const {
+    data: allTransactionsData,
+    isLoading: allTransactionsLoading,
+  } = useCollection<TransactionFirestore>(allTransactionsQuery);
+
+  const {
     data: budgetsData,
     isLoading: budgetsLoading,
   } = useCollection<Budget>(budgetsQuery);
   
   const budgets: Budget[] = budgetsData || [];
 
-
-  const handleAddTransaction = (
-    transaction: Omit<Transaction, "id" | "date" | "userId">
+  const handleSaveTransaction = (
+    transaction: TransactionInput,
+    id?: string,
   ) => {
     if (!user || !firestore) return;
-    addTransaction(firestore, user.uid, transaction);
+    if (id) {
+        updateTransaction(firestore, user.uid, id, transaction);
+    } else {
+        addTransaction(firestore, user.uid, transaction);
+    }
+  };
+
+  const handleDeleteTransaction = (id: string) => {
+    if (!user || !firestore) return;
+    deleteTransaction(firestore, user.uid, id);
   };
 
   const handleUpdateBudgets = (newBudgets: Omit<Budget, 'id' | 'userId' | 'month' | 'year'>[]) => {
@@ -79,7 +103,15 @@ export function Dashboard({ activeTab, setActiveTab }: DashboardProps) {
     date: (t.date as Timestamp).toDate(),
   }));
   
-  if (transactionsLoading || budgetsLoading) {
+  const allTransactions: Transaction[] = (allTransactionsData || []).map(t => ({
+    ...t,
+    id: t.id,
+    date: (t.date as Timestamp).toDate(),
+  }));
+  
+  const activeTransactions = transactions.filter(t => t.status === 'active');
+  
+  if (transactionsLoading || budgetsLoading || allTransactionsLoading) {
       return (
         <div className="space-y-8">
             <div className="flex items-center">
@@ -124,17 +156,19 @@ export function Dashboard({ activeTab, setActiveTab }: DashboardProps) {
       </div>
       <TabsContent value="dashboard">
         <MainDashboard
-          transactions={transactions}
+          transactions={activeTransactions}
           budgets={budgets}
           categories={categories}
-          onAddTransaction={handleAddTransaction}
+          onSaveTransaction={handleSaveTransaction}
+          onDeleteTransaction={handleDeleteTransaction}
         />
       </TabsContent>
       <TabsContent value="transactions">
         <RecentTransactions
-            transactions={transactions}
+            transactions={activeTransactions}
             categories={categories}
-            onAddTransaction={handleAddTransaction}
+            onSaveTransaction={handleSaveTransaction}
+            onDeleteTransaction={handleDeleteTransaction}
         />
       </TabsContent>
       <TabsContent value="budgets">
@@ -147,7 +181,7 @@ export function Dashboard({ activeTab, setActiveTab }: DashboardProps) {
        <TabsContent value="ai">
           <AiChat 
             categories={categories} 
-            onAddTransaction={handleAddTransaction}
+            onAddTransaction={(t) => handleSaveTransaction(t)}
             onUpdateBudgets={handleUpdateBudgets}
             isActive={activeTab === 'ai'}
           />
@@ -157,17 +191,20 @@ export function Dashboard({ activeTab, setActiveTab }: DashboardProps) {
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                     <BarChart3 className="h-5 w-5 text-primary" />
-                    Relatórios
+                    Histórico Completo
                 </CardTitle>
                 <CardDescription>
-                  Visualize suas finanças com gráficos e análises detalhadas.
+                  Visualize todo o seu histórico de transações, incluindo as ativas e as excluídas.
                 </CardDescription>
             </CardHeader>
             <CardContent>
-                <div className="text-center py-12">
-                    <p className="text-muted-foreground">Funcionalidade em desenvolvimento.</p>
-                    <p className="text-sm text-muted-foreground/80">Volte em breve para ver insights sobre suas finanças!</p>
-                </div>
+                <RecentTransactions
+                    transactions={allTransactions}
+                    categories={categories}
+                    onSaveTransaction={() => {}} // Not editable from here
+                    onDeleteTransaction={() => {}} // Not deletable from here
+                    showAll={true}
+                />
             </CardContent>
          </Card>
       </TabsContent>
