@@ -43,6 +43,9 @@ const paymentMethods = [
   "Transferência Bancária",
   "Bolsa Família",
   "Nu Pay",
+  "Link de Pagamento",
+  "Venda Online",
+  "Vendas",
 ];
 
 const formSchema = z.object({
@@ -240,14 +243,14 @@ export function AddTransactionDialog({
               name="paymentMethod"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Pago via</FormLabel>
+                  <FormLabel>{transactionType === 'income' ? 'Recebido via' : 'Pago via'}</FormLabel>
                   <Select
                     onValueChange={field.onChange}
                     value={field.value}
                   >
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Selecione o método de pagamento" />
+                        <SelectValue placeholder="Selecione o método" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
