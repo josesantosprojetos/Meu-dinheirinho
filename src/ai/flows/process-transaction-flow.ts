@@ -9,6 +9,7 @@
 
 import { ai } from "@/ai/genkit";
 import { z } from "genkit";
+import { Message, Part, role } from "@genkit-ai/google-genai";
 
 const ProcessTransactionInputSchema = z.object({
   history: z
@@ -73,16 +74,7 @@ export async function processTransaction(
   return processTransactionFlow(input);
 }
 
-const prompt = ai.definePrompt({
-  name: "processTransactionPrompt",
-  input: { schema: ProcessTransactionInputSchema },
-  output: { schema: ProcessTransactionOutputSchema },
-  prompt: `Você é um assistente financeiro inteligente para o aplicativo "Meu Dinheirinho". Sua tarefa é processar uma conversa para criar uma transação financeira ou definir um orçamento.
-
-Analise o histórico da conversa:
-{{#each history}}
-- {{sender}}: {{text}}
-{{/each}}
+const systemPrompt = `Você é um assistente financeiro inteligente para o aplicativo "Meu Dinheirinho". Sua tarefa é processar uma conversa para criar uma transação financeira ou definir um orçamento.
 
 Categorias de despesa disponíveis (orçamentos só podem ser de despesa):
 {{#each categories}}
@@ -105,7 +97,7 @@ Seu objetivo é primeiro determinar a intenção do usuário e depois preencher 
     *   Se o usuário quer definir ou atualizar um orçamento (ex: "orçamento de", "definir meta para"), a intenção é 'setBudget'.
     *   Se não estiver claro, a intenção é 'clarification'.
 
-2.  **Extraia as Informações com Base na Intenção:**
+2.  **Extraia as Informações com Base na Intenção e no Histórico da Conversa:**
 
     **Se a intenção for 'createTransaction':**
     *   Preencha o objeto 'transaction'.
@@ -124,11 +116,11 @@ Seu objetivo é primeiro determinar a intenção do usuário e depois preencher 
 
 3.  **Peça Esclarecimentos (se 'isComplete' for false):**
     *   Se alguma informação estiver faltando para a intenção detectada, defina 'isComplete' como false.
-    *   Crie uma 'followUpQuestion' amigável em português do Brasil, perguntando APENAS pela informação que falta. NÃO faça a mesma pergunta duas vezes.
+    *   Crie uma 'followUpQuestion' amigável em português do Brasil, perguntando APENAS pela informação que falta. NÃO faça a mesma pergunta duas vezes. Analise o histórico para ver o que já foi perguntado.
     *   Se o usuário tentar definir um orçamento para uma receita, sua pergunta deve ser: "Orçamentos só podem ser definidos para categorias de despesa. Para qual categoria de despesa você gostaria de definir este orçamento?"
     *   Defina a intenção como 'clarification' se você estiver fazendo uma pergunta.
-`,
-});
+`;
+
 
 const processTransactionFlow = ai.defineFlow(
   {
@@ -138,14 +130,31 @@ const processTransactionFlow = ai.defineFlow(
   },
   async (input) => {
     try {
-      const { output } = await prompt(input);
+      const { history, ...rest } = input;
+
+      const messages: Message[] = history.map(h => ({
+        role: h.sender === 'user' ? 'user' : 'model',
+        content: [{ text: h.text }]
+      }));
+      
+      const prompt = ai.definePrompt({
+        name: "processTransactionPrompt",
+        output: { schema: ProcessTransactionOutputSchema },
+        system: systemPrompt,
+        prompt: `Com base nas categorias disponíveis e no histórico da conversa, processe o último pedido do usuário.`,
+        custom: {
+            ...rest
+        }
+      });
+      
+      const { output } = await prompt(messages);
+      
       if (!output) {
         throw new Error("A IA não retornou uma saída válida.");
       }
       return output;
     } catch (e: any) {
       console.error("Erro no fluxo da IA:", e);
-      // Retorna uma resposta de erro estruturada em vez de quebrar
       return {
         intent: "clarification",
         isComplete: false,
