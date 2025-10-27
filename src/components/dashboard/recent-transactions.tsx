@@ -30,9 +30,9 @@ export function RecentTransactions({
   onAddTransaction,
 }: RecentTransactionsProps) {
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("en-US", {
+    return new Intl.NumberFormat("pt-BR", {
       style: "currency",
-      currency: "USD",
+      currency: "BRL",
     }).format(amount);
   };
 
@@ -44,9 +44,9 @@ export function RecentTransactions({
     <Card>
       <CardHeader className="flex flex-row items-center">
         <div className="grid gap-2">
-          <CardTitle>Transactions</CardTitle>
+          <CardTitle>Transações</CardTitle>
           <CardDescription>
-            Recent transactions from your account.
+            Transações recentes da sua conta.
           </CardDescription>
         </div>
         <div className="ml-auto flex items-center gap-2">
@@ -55,7 +55,7 @@ export function RecentTransactions({
             onAddTransaction={onAddTransaction}
           >
             <Button size="sm" className="h-8 gap-1">
-              Add Transaction
+              Adicionar Transação
             </Button>
           </AddTransactionDialog>
         </div>
@@ -64,10 +64,10 @@ export function RecentTransactions({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Description</TableHead>
-              <TableHead className="hidden sm:table-cell">Category</TableHead>
-              <TableHead className="hidden md:table-cell">Date</TableHead>
-              <TableHead className="text-right">Amount</TableHead>
+              <TableHead>Descrição</TableHead>
+              <TableHead className="hidden sm:table-cell">Categoria</TableHead>
+              <TableHead className="hidden md:table-cell">Data</TableHead>
+              <TableHead className="text-right">Valor</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -82,13 +82,13 @@ export function RecentTransactions({
                     {category && <Badge variant="outline">{category.label}</Badge>}
                   </TableCell>
                   <TableCell className="hidden md:table-cell">
-                    {transaction.date.toLocaleDateString()}
+                    {transaction.date.toLocaleDateString("pt-BR")}
                   </TableCell>
                   <TableCell
                     className={`text-right ${
                       transaction.type === "income"
                         ? "text-green-500"
-                        : "text-red-500"
+                        : ""
                     }`}
                   >
                     {transaction.type === "income" ? "+" : "-"}
