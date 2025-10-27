@@ -17,6 +17,8 @@ import { Badge } from "@/components/ui/badge";
 import type { Transaction, Category } from "@/app/types";
 import { AddTransactionDialog } from "./add-transaction-dialog";
 import { Button } from "../ui/button";
+import { QrCodeScannerDialog } from "./qr-code-scanner-dialog";
+import { QrCode } from "lucide-react";
 
 interface RecentTransactionsProps {
   transactions: Transaction[];
@@ -50,6 +52,7 @@ export function RecentTransactions({
           </CardDescription>
         </div>
         <div className="ml-auto flex items-center gap-2">
+          <QrCodeScannerDialog onAddTransaction={onAddTransaction} />
           <AddTransactionDialog
             categories={categories}
             onAddTransaction={onAddTransaction}
@@ -82,7 +85,7 @@ export function RecentTransactions({
                     {category && <Badge variant="outline">{category.label}</Badge>}
                   </TableCell>
                   <TableCell className="hidden md:table-cell">
-                    {transaction.date.toLocaleDateString("pt-BR")}
+                    {new Date(transaction.date).toLocaleDateString("pt-BR")}
                   </TableCell>
                   <TableCell
                     className={`text-right ${
