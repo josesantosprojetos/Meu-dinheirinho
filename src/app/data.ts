@@ -13,6 +13,7 @@ import {
   Smartphone,
   Globe,
   Utensils,
+  PawPrint,
 } from "lucide-react";
 import type { Category } from "./types";
 
@@ -115,6 +116,13 @@ export const categories: Category[] = [
     label: "Refeição",
     icon: Utensils,
     color: "hsl(var(--chart-3))",
+    type: "expense",
+  },
+  {
+    value: "pets",
+    label: "Pet",
+    icon: PawPrint,
+    color: "hsl(var(--chart-4))",
     type: "expense",
   },
 ];
