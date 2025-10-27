@@ -18,7 +18,7 @@ import { Html5QrcodeScanner, Html5QrcodeError, Html5QrcodeResult } from "html5-q
 import type { Transaction } from "@/app/types";
 
 interface QrCodeScannerDialogProps {
-  onAddTransaction: (transaction: Omit<Transaction, "id" | "date">) => void;
+  onAddTransaction: (transaction: Omit<Transaction, "id" | "date" | "userId">) => void;
 }
 
 export function QrCodeScannerDialog({ onAddTransaction }: QrCodeScannerDialogProps) {
@@ -83,35 +83,24 @@ export function QrCodeScannerDialog({ onAddTransaction }: QrCodeScannerDialogPro
         );
         scanner.render(handleScanSuccess, handleScanError);
         scannerRef.current = scanner;
-      }
-    } else {
-      if (scannerRef.current && scannerRef.current.getState() === 2) { // 2 é o ESTADO DE LEITURA
-        scannerRef.current.pause(true);
+      } else {
+        if(scannerRef.current.getState() !== 2) { // NOT SCANNING
+            scannerRef.current.render(handleScanSuccess, handleScanError);
+        }
       }
     }
 
     return () => {
-        if(scannerRef.current && open) {
-            // Verifica se a função 'clear' está disponível antes de chamá-la
-            if (typeof scannerRef.current.clear === 'function') {
-                scannerRef.current.clear().catch(err => console.error("Falha ao limpar o scanner", err));
-            }
+        if(scannerRef.current) {
+            scannerRef.current.clear().catch(err => console.error("Falha ao limpar o scanner", err));
             scannerRef.current = null;
         }
     };
   }, [open]);
 
-  const handleOpenChange = (isOpen: boolean) => {
-    setOpen(isOpen);
-    if (!isOpen && scannerRef.current) {
-        if (scannerRef.current.isScanning) {
-            scannerRef.current.pause(true);
-        }
-    }
-  }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className="h-8 gap-1">
           <QrCode className="h-4 w-4" />

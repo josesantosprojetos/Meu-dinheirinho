@@ -1,12 +1,14 @@
 import type { LucideIcon } from "lucide-react";
+import type { Timestamp } from "firebase/firestore";
 
 export type Transaction = {
   id: string;
   type: "income" | "expense";
   category: string;
   amount: number;
-  date: Date;
+  date: Timestamp | Date;
   description: string;
+  userId: string;
 };
 
 export type Category = {
@@ -18,6 +20,10 @@ export type Category = {
 };
 
 export type Budget = {
+  id: string;
   category: string;
   amount: number;
+  userId: string;
+  month: number;
+  year: number;
 };

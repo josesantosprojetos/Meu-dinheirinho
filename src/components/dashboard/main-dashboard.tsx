@@ -8,7 +8,7 @@ interface MainDashboardProps {
   transactions: Transaction[];
   budgets: Budget[];
   categories: Category[];
-  onAddTransaction: (transaction: Omit<Transaction, "id" | "date">) => void;
+  onAddTransaction: (transaction: Omit<Transaction, "id" | "date" | "userId">) => void;
 }
 
 export function MainDashboard({
@@ -17,8 +17,9 @@ export function MainDashboard({
   categories,
   onAddTransaction,
 }: MainDashboardProps) {
+
   const thisMonthTransactions = transactions.filter(
-    (t) => t.date.getMonth() === new Date().getMonth() && t.date.getFullYear() === new Date().getFullYear()
+    (t) => new Date(t.date).getMonth() === new Date().getMonth() && new Date(t.date).getFullYear() === new Date().getFullYear()
   );
 
   return (

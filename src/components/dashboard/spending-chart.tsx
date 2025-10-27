@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Pie, PieChart } from "recharts";
+import { Pie, PieChart, Cell } from "recharts";
 import {
   Card,
   CardContent,
@@ -43,23 +43,21 @@ export function SpendingChart({
     ([category, amount]) => {
       const categoryInfo = categories.find((c) => c.value === category);
       return {
-        category,
-        amount,
-        label: categoryInfo?.label || category,
+        name: categoryInfo?.label || category,
+        value: amount,
         fill: categoryInfo?.color || "hsl(var(--primary))",
+        category: category,
       };
     }
   );
 
   const chartConfig = chartData.reduce((acc, data) => {
     acc[data.category] = {
-      label: data.label,
+      label: data.name,
       color: data.fill,
     };
     return acc;
   }, {} as ChartConfig);
-
-  const totalSpending = chartData.reduce((acc, curr) => acc + curr.amount, 0);
 
   return (
     <Card>
@@ -78,18 +76,26 @@ export function SpendingChart({
             <PieChart>
               <ChartTooltip
                 cursor={false}
-                content={<ChartTooltipContent hideLabel />}
+                content={<ChartTooltipContent 
+                    formatter={(value, name, props) => 
+                        `${props.payload.name}: ${new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value as number)}`
+                    }
+                    hideLabel 
+                />}
               />
               <Pie
                 data={chartData}
-                dataKey="amount"
-                nameKey="category"
+                dataKey="value"
+                nameKey="name"
                 innerRadius="50%"
                 strokeWidth={5}
               >
+                {chartData.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={entry.fill} />
+                ))}
               </Pie>
               <ChartLegend
-                content={<ChartLegendContent nameKey="category" />}
+                content={<ChartLegendContent nameKey="name" />}
                 className="-translate-y-2 flex-wrap gap-2 [&>*]:basis-1/4 [&>*]:justify-center"
               />
             </PieChart>

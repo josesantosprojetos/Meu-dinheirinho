@@ -6,6 +6,7 @@ import {
 } from "@/components/ui/card";
 import type { Transaction, Budget } from "@/app/types";
 import { DollarSign, PiggyBank, TrendingDown, TrendingUp } from "lucide-react";
+import { Progress } from "../ui/progress";
 
 interface OverviewCardsProps {
   transactions: Transaction[];
@@ -22,8 +23,9 @@ export function OverviewCards({ transactions, budgets }: OverviewCardsProps) {
     .reduce((sum, t) => sum + t.amount, 0);
 
   const totalBudget = budgets.reduce((sum, b) => sum + b.amount, 0);
-  const budgetRemaining = totalBudget - totalExpenses;
+  const budgetRemaining = totalBudget > 0 ? totalBudget - totalExpenses : 0;
   const savings = totalIncome - totalExpenses;
+  const budgetProgress = totalBudget > 0 ? (totalExpenses / totalBudget) * 100 : 0;
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat("pt-BR", {
@@ -71,9 +73,16 @@ export function OverviewCards({ transactions, budgets }: OverviewCardsProps) {
           >
             {formatCurrency(budgetRemaining)}
           </div>
-          <p className="text-xs text-muted-foreground">
-            de {formatCurrency(totalBudget)}
-          </p>
+           {totalBudget > 0 ? (
+            <>
+              <p className="text-xs text-muted-foreground">
+                {formatCurrency(totalExpenses)} de {formatCurrency(totalBudget)} usados
+              </p>
+              <Progress value={budgetProgress} className="mt-2 h-2" />
+            </>
+          ) : (
+            <p className="text-xs text-muted-foreground">Sem orçamento definido</p>
+          )}
         </CardContent>
       </Card>
       <Card>

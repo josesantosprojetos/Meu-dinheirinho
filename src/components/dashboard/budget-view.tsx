@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -16,7 +16,7 @@ import { useToast } from "@/hooks/use-toast";
 interface BudgetViewProps {
   budgets: Budget[];
   categories: Category[];
-  onUpdateBudgets: (budgets: Budget[]) => void;
+  onUpdateBudgets: (budgets: Omit<Budget, 'id' | 'userId' | 'month' | 'year'>[]) => void;
 }
 
 export function BudgetView({
@@ -24,11 +24,16 @@ export function BudgetView({
   categories,
   onUpdateBudgets,
 }: BudgetViewProps) {
-  const [localBudgets, setLocalBudgets] = useState<Record<string, number>>(() =>
-    budgets.reduce((acc, b) => ({ ...acc, [b.category]: b.amount }), {})
-  );
-
+  const [localBudgets, setLocalBudgets] = useState<Record<string, number>>({});
   const { toast } = useToast();
+
+  useEffect(() => {
+    const budgetMap = budgets.reduce((acc, b) => {
+      acc[b.category] = b.amount;
+      return acc;
+    }, {} as Record<string, number>);
+    setLocalBudgets(budgetMap);
+  }, [budgets]);
 
   const handleBudgetChange = (category: string, amount: string) => {
     const numAmount = parseFloat(amount) || 0;
@@ -36,8 +41,11 @@ export function BudgetView({
   };
 
   const handleSaveChanges = () => {
-    const newBudgets: Budget[] = Object.entries(localBudgets).map(
-      ([category, amount]) => ({ category, amount })
+    const newBudgets = categories.map(
+      (cat) => ({
+        category: cat.value,
+        amount: localBudgets[cat.value] || 0,
+      })
     );
     onUpdateBudgets(newBudgets);
     toast({

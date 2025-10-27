@@ -44,7 +44,7 @@ const formSchema = z.object({
 interface AddTransactionDialogProps {
   children: React.ReactNode;
   categories: Category[];
-  onAddTransaction: (transaction: Omit<Transaction, "id" | "date">) => void;
+  onAddTransaction: (transaction: Omit<Transaction, "id" | "date" | "userId">) => void;
 }
 
 export function AddTransactionDialog({
@@ -149,7 +149,7 @@ export function AddTransactionDialog({
                   <FormLabel>Categoria</FormLabel>
                   <Select
                     onValueChange={field.onChange}
-                    defaultValue={field.value}
+                    value={field.value}
                     key={transactionType}
                   >
                     <FormControl>

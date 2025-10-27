@@ -8,8 +8,10 @@ import {
   Ticket,
   Zap,
 } from "lucide-react";
-import type { Budget, Category, Transaction } from "./types";
+import type { Category } from "./types";
 
+// As categorias permanecem estáticas por enquanto para simplificar.
+// Em uma versão futura, elas poderiam ser personalizáveis e vir do Firestore.
 export const categories: Category[] = [
   {
     value: "salary",
@@ -67,88 +69,4 @@ export const categories: Category[] = [
     color: "hsl(var(--chart-1))",
     type: "expense",
   },
-];
-
-export const initialTransactions: Transaction[] = [
-  {
-    id: "1",
-    type: "income",
-    category: "salary",
-    amount: 5000,
-    date: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
-    description: "Salário Mensal",
-  },
-  {
-    id: "2",
-    type: "expense",
-    category: "housing",
-    amount: 1500,
-    date: new Date(new Date().getFullYear(), new Date().getMonth(), 2),
-    description: "Pagamento do Aluguel",
-  },
-  {
-    id: "3",
-    type: "expense",
-    category: "groceries",
-    amount: 350,
-    date: new Date(new Date().getFullYear(), new Date().getMonth(), 5),
-    description: "Compras da Semana",
-  },
-  {
-    id: "4",
-    type: "expense",
-    category: "utilities",
-    amount: 120,
-    date: new Date(new Date().getFullYear(), new Date().getMonth(), 7),
-    description: "Conta de Luz",
-  },
-  {
-    id: "5",
-    type: "expense",
-    category: "transportation",
-    amount: 80,
-    date: new Date(new Date().getFullYear(), new Date().getMonth(), 10),
-    description: "Gasolina",
-  },
-  {
-    id: "6",
-    type: "expense",
-    category: "entertainment",
-    amount: 50,
-    date: new Date(new Date().getFullYear(), new Date().getMonth(), 12),
-    description: "Noite de cinema",
-  },
-  {
-    id: "7",
-    type: "income",
-    category: "freelance",
-    amount: 750,
-    date: new Date(new Date().getFullYear(), new Date().getMonth(), 15),
-    description: "Projeto de Web Design",
-  },
-  {
-    id: "8",
-    type: "expense",
-    category: "health",
-    amount: 60,
-    date: new Date(new Date().getFullYear(), new Date().getMonth(), 18),
-    description: "Farmácia",
-  },
-  {
-    id: "9",
-    type: "expense",
-    category: "groceries",
-    amount: 120,
-    date: new Date(new Date().getFullYear(), new Date().getMonth(), 19),
-    description: "Compras do final de semana",
-  },
-];
-
-export const initialBudgets: Budget[] = [
-  { category: "groceries", amount: 600 },
-  { category: "transportation", amount: 200 },
-  { category: "entertainment", amount: 150 },
-  { category: "health", amount: 100 },
-  { category: "housing", amount: 1500 },
-  { category: "utilities", amount: 200 },
 ];
