@@ -33,11 +33,11 @@ const financialHealthOverviewPrompt = ai.definePrompt({
   name: 'financialHealthOverviewPrompt',
   input: {schema: FinancialHealthOverviewInputSchema},
   output: {schema: FinancialHealthOverviewOutputSchema},
-  prompt: `You are a financial advisor. Based on the user's income, expenses, and budget goals, provide a summary of their financial health. Be concise.
+  prompt: `Você é um consultor financeiro. Com base na renda, despesas e metas de orçamento do usuário, forneça um resumo de sua saúde financeira. Seja conciso e use português do Brasil.
 
-Income: {{income}}
-Expenses: {{expenses}}
-Budget Goals: {{#each budgetGoals}}{{{@key}}}: {{{this}}}{{#unless @last}}, {{/unless}}{{/each}}`,
+Renda: {{income}}
+Despesas: {{expenses}}
+Metas de Orçamento: {{#each budgetGoals}}{{{@key}}}: {{{this}}}{{#unless @last}}, {{/unless}}{{/each}}`,
 });
 
 const financialHealthOverviewFlow = ai.defineFlow(
