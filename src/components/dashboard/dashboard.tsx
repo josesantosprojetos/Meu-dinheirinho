@@ -11,8 +11,7 @@ import type { Transaction, TransactionFirestore, Budget } from "@/app/types";
 import { addTransaction, updateBudgets, updateTransaction, deleteTransaction } from "@/app/services/firestore-service";
 import { Skeleton } from "../ui/skeleton";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../ui/card";
-import { BarChart3, WandSparkles } from "lucide-react";
-import { AiChat } from "./ai-chat";
+import { BarChart3 } from "lucide-react";
 import { RecentTransactions } from "./recent-transactions";
 
 interface DashboardProps {
@@ -93,6 +92,7 @@ export function Dashboard({ activeTab, setActiveTab }: DashboardProps) {
 
   const handleUpdateBudgets = (newBudgets: Omit<Budget, 'id' | 'userId' | 'month' | 'year'>[]) => {
     if (!user || !firestore) return;
+    // Calling the firestore service directly from the client side.
     updateBudgets(firestore, user.uid, newBudgets);
   };
   
@@ -148,10 +148,6 @@ export function Dashboard({ activeTab, setActiveTab }: DashboardProps) {
           <TabsTrigger value="transactions">Transações</TabsTrigger>
           <TabsTrigger value="budgets">Orçamentos</TabsTrigger>
           <TabsTrigger value="reports">Relatórios</TabsTrigger>
-          <TabsTrigger value="ai">
-            <WandSparkles className="mr-2 h-4 w-4" />
-            IA
-          </TabsTrigger>
         </TabsList>
       </div>
       <TabsContent value="dashboard">
@@ -178,14 +174,6 @@ export function Dashboard({ activeTab, setActiveTab }: DashboardProps) {
           onUpdateBudgets={handleUpdateBudgets}
         />
       </TabsContent>
-       <TabsContent value="ai">
-          <AiChat 
-            categories={categories} 
-            onAddTransaction={(t) => handleSaveTransaction(t)}
-            onUpdateBudgets={handleUpdateBudgets}
-            isActive={activeTab === 'ai'}
-          />
-        </TabsContent>
       <TabsContent value="reports">
          <Card>
             <CardHeader>

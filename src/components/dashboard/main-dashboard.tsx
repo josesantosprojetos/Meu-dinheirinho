@@ -2,7 +2,6 @@ import type { Transaction, Budget, Category } from "@/app/types";
 import { OverviewCards } from "./overview-cards";
 import { SpendingChart } from "./spending-chart";
 import { RecentTransactions } from "./recent-transactions";
-import { AiInsights } from "./ai-insights";
 
 type TransactionInput = Omit<Transaction, "id" | "date" | "userId" | "status">;
 
@@ -29,7 +28,7 @@ export function MainDashboard({
       </div>
       <div className="grid gap-4 md:gap-8 lg:grid-cols-2 xl:grid-cols-3">
           <SpendingChart transactions={transactions} categories={categories} />
-          <AiInsights transactions={transactions} budgets={budgets} />
+          {/* AI-Insights component removed */}
       </div>
       <RecentTransactions
         transactions={transactions.slice(0, 5)}
