@@ -6,8 +6,8 @@ import { categories } from "@/app/data";
 import { MainDashboard } from "./main-dashboard";
 import { BudgetView } from "./budget-view";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, query, where, orderBy } from "firebase/firestore";
-import type { Transaction, Budget } from "@/app/types";
+import { collection, query, where, orderBy, Timestamp } from "firebase/firestore";
+import type { Transaction, TransactionFirestore, Budget } from "@/app/types";
 import { addTransaction, updateBudgets } from "@/app/services/firestore-service";
 import { Skeleton } from "../ui/skeleton";
 
@@ -39,43 +39,60 @@ export function Dashboard() {
   }, [firestore, user, currentMonth, currentYear]);
 
   const {
-    data: transactions,
+    data: transactionsData,
     isLoading: transactionsLoading,
-    error: transactionsError,
-  } = useCollection<Omit<Transaction, 'id'>>(transactionsQuery);
+  } = useCollection<TransactionFirestore>(transactionsQuery);
 
   const {
     data: budgets,
     isLoading: budgetsLoading,
-    error: budgetsError,
   } = useCollection<Omit<Budget, 'id'>>(budgetsQuery);
 
   const handleAddTransaction = (
     transaction: Omit<Transaction, "id" | "date" | "userId">
   ) => {
-    if (!user) return;
+    if (!user || !firestore) return;
     addTransaction(firestore, user.uid, transaction);
   };
 
   const handleUpdateBudgets = (newBudgets: Omit<Budget, 'id' | 'userId' | 'month' | 'year'>[]) => {
-    if (!user) return;
+    if (!user || !firestore) return;
     updateBudgets(firestore, user.uid, newBudgets);
   };
   
-  const convertedTransactions = (transactions || []).map(t => ({...t, date: t.date.toDate()}));
+  // Convert Firestore Timestamps to JS Date objects for UI components
+  const transactions: Transaction[] = (transactionsData || []).map(t => ({
+    ...t,
+    date: (t.date as Timestamp).toDate(),
+  }));
   
   if (transactionsLoading || budgetsLoading) {
-      return <div className="p-8 space-y-4">
-          <Skeleton className="h-10 w-[250px]" />
-          <Skeleton className="h-6 w-[200px]" />
-          <div className="flex items-center space-x-4 pt-4">
-              <Skeleton className="h-12 w-12 rounded-full" />
-              <div className="space-y-2">
-                  <Skeleton className="h-4 w-[250px]" />
-                  <Skeleton className="h-4 w-[200px]" />
-              </div>
-          </div>
-      </div>
+      return (
+        <div className="space-y-8">
+            <div className="flex items-center">
+                <Skeleton className="h-10 w-48" />
+            </div>
+            <div className="space-y-4">
+                <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
+                    <Skeleton className="h-28" />
+                    <Skeleton className="h-28" />
+                    <Skeleton className="h-28" />
+                    <Skeleton className="h-28" />
+                </div>
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+                    <div className="col-span-4">
+                      <Skeleton className="h-[350px]" />
+                    </div>
+                    <div className="col-span-3">
+                      <Skeleton className="h-[350px]" />
+                    </div>
+                </div>
+                <div>
+                    <Skeleton className="h-96" />
+                </div>
+            </div>
+        </div>
+      );
   }
 
   return (
@@ -88,7 +105,7 @@ export function Dashboard() {
       </div>
       <TabsContent value="dashboard">
         <MainDashboard
-          transactions={convertedTransactions}
+          transactions={transactions}
           budgets={budgets || []}
           categories={categories}
           onAddTransaction={handleAddTransaction}

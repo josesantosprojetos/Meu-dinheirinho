@@ -39,10 +39,10 @@ export function OverviewCards({ transactions, budgets }: OverviewCardsProps) {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Receita Total</CardTitle>
-          <TrendingUp className="h-4 w-4 text-muted-foreground text-green-500" />
+          <TrendingUp className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold font-headline">
+          <div className="text-2xl font-bold">
             {formatCurrency(totalIncome)}
           </div>
           <p className="text-xs text-muted-foreground">neste mês</p>
@@ -51,10 +51,10 @@ export function OverviewCards({ transactions, budgets }: OverviewCardsProps) {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Despesas Totais</CardTitle>
-          <TrendingDown className="h-4 w-4 text-muted-foreground text-red-500" />
+          <TrendingDown className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold font-headline">
+          <div className="text-2xl font-bold">
             {formatCurrency(totalExpenses)}
           </div>
           <p className="text-xs text-muted-foreground">neste mês</p>
@@ -67,8 +67,8 @@ export function OverviewCards({ transactions, budgets }: OverviewCardsProps) {
         </CardHeader>
         <CardContent>
           <div
-            className={`text-2xl font-bold font-headline ${
-              budgetRemaining < 0 ? "text-red-500" : ""
+            className={`text-2xl font-bold ${
+              budgetRemaining < 0 ? "text-destructive" : ""
             }`}
           >
             {formatCurrency(budgetRemaining)}
@@ -92,8 +92,8 @@ export function OverviewCards({ transactions, budgets }: OverviewCardsProps) {
         </CardHeader>
         <CardContent>
           <div
-            className={`text-2xl font-bold font-headline ${
-              savings < 0 ? "text-red-500" : "text-green-500"
+            className={`text-2xl font-bold ${
+              savings < 0 ? "text-destructive" : "text-green-500"
             }`}
           >
             {formatCurrency(savings)}

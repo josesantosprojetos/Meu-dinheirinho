@@ -42,12 +42,12 @@ export function RecentTransactions({
   };
 
   return (
-    <Card>
+    <Card className="col-span-full">
       <CardHeader className="flex flex-row items-center">
         <div className="grid gap-2">
-          <CardTitle>Transações</CardTitle>
+          <CardTitle>Transações Recentes</CardTitle>
           <CardDescription>
-            Transações recentes da sua conta.
+            Suas últimas movimentações financeiras deste mês.
           </CardDescription>
         </div>
         <div className="ml-auto flex items-center gap-2">
@@ -57,7 +57,7 @@ export function RecentTransactions({
             onAddTransaction={onAddTransaction}
           >
             <Button size="sm" className="h-8 gap-1">
-              Adicionar Transação
+              Adicionar
             </Button>
           </AddTransactionDialog>
         </div>
@@ -65,7 +65,7 @@ export function RecentTransactions({
       <CardContent>
         {transactions.length === 0 ? (
           <div className="text-center text-muted-foreground py-8">
-            Nenhuma transação este mês.
+            Nenhuma transação registrada este mês.
           </div>
         ) : (
           <Table>
@@ -95,10 +95,10 @@ export function RecentTransactions({
                       className={`text-right font-medium ${
                         transaction.type === "income"
                           ? "text-green-500"
-                          : "text-red-500"
+                          : ""
                       }`}
                     >
-                      {transaction.type === "income" ? "+" : "-"}
+                      {transaction.type === "expense" && "-"}
                       {formatCurrency(transaction.amount)}
                     </TableCell>
                   </TableRow>

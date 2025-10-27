@@ -72,13 +72,11 @@ export async function updateBudgets(
     for (const budget of budgets) {
       const existing = existingBudgets[budget.category];
       if (existing) {
-        // Se o orçamento existe e o valor mudou, atualize.
         if (existing.amount !== budget.amount) {
           const docRef = doc(db, budgetsColRef.path, existing.id);
           batch.update(docRef, { amount: budget.amount });
         }
       } else {
-        // Se o orçamento não existe, crie um novo.
         const newDocRef = doc(budgetsColRef);
         batch.set(newDocRef, {
           ...budget,
@@ -93,7 +91,7 @@ export async function updateBudgets(
   } catch (serverError: any) {
     const permissionError = new FirestorePermissionError({
       path: budgetsColRef.path,
-      operation: 'write',
+      operation: 'write', // 'write' covers create, update, and delete in a batch
       requestResourceData: budgets,
     });
     errorEmitter.emit('permission-error', permissionError);

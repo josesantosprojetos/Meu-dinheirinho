@@ -14,8 +14,6 @@ import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-  ChartLegend,
-  ChartLegendContent,
 } from "@/components/ui/chart";
 import type { Transaction, Category } from "@/app/types";
 
@@ -59,52 +57,54 @@ export function SpendingChart({
     return acc;
   }, {} as ChartConfig);
 
+  const totalExpenses = chartData.reduce((acc, curr) => acc + curr.value, 0);
+
   return (
-    <Card>
+    <Card className="flex flex-col lg:col-span-2 xl:col-span-1">
       <CardHeader>
         <CardTitle>Gastos por Categoria</CardTitle>
         <CardDescription>
           Uma análise detalhada de suas despesas para este mês.
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex-1 pb-0">
         {chartData.length > 0 ? (
           <ChartContainer
             config={chartConfig}
-            className="mx-auto aspect-square max-h-[300px]"
+            className="mx-auto aspect-square max-h-[250px]"
           >
             <PieChart>
               <ChartTooltip
                 cursor={false}
                 content={<ChartTooltipContent 
-                    formatter={(value, name, props) => 
-                        `${props.payload.name}: ${new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value as number)}`
-                    }
-                    hideLabel 
+                    formatter={(value) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value as number)}
+                    hideLabel
                 />}
               />
               <Pie
                 data={chartData}
                 dataKey="value"
                 nameKey="name"
-                innerRadius="50%"
+                innerRadius="60%"
                 strokeWidth={5}
+                labelLine={false}
               >
-                {chartData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={entry.fill} />
+                {chartData.map((entry) => (
+                  <Cell key={`cell-${entry.name}`} fill={entry.fill} />
                 ))}
               </Pie>
-              <ChartLegend
-                content={<ChartLegendContent nameKey="name" />}
-                className="-translate-y-2 flex-wrap gap-2 [&>*]:basis-1/4 [&>*]:justify-center"
-              />
             </PieChart>
           </ChartContainer>
         ) : (
-          <div className="flex h-[300px] w-full items-center justify-center">
-            <p className="text-muted-foreground">Nenhum dado de despesa para este mês.</p>
+          <div className="flex h-[250px] w-full items-center justify-center">
+            <p className="text-muted-foreground">Nenhuma despesa este mês.</p>
           </div>
         )}
+      </CardContent>
+      <CardContent className="mt-auto flex gap-4 text-xs text-muted-foreground">
+          <div className="flex items-center gap-2 font-medium leading-none">
+            Total Gasto: {new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(totalExpenses)}
+          </div>
       </CardContent>
     </Card>
   );
