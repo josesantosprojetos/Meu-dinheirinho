@@ -14,6 +14,7 @@ import { useUser } from '@/firebase';
 import { DashboardLayout } from '@/components/dashboard/dashboard-layout';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Camera } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 const formSchema = z.object({
   firstName: z.string().min(1, 'O nome é obrigatório'),
@@ -140,11 +141,13 @@ function SettingsPageContents() {
 
 
 export default function SettingsPage() {
-    const [activeTab, setActiveTab] = useState('settings');
-
+    const router = useRouter();
+    // A página de configurações não controla mais a aba ativa.
+    // Ela é apenas renderizada pelo DashboardLayout.
+    // A navegação é tratada pelo clique no layout.
     return (
-        <DashboardLayout activeTab={activeTab} setActiveTab={setActiveTab}>
-            {() => <SettingsPageContents />}
+        <DashboardLayout activeTab="settings" onTabChange={(tab) => router.push('/')}>
+            <SettingsPageContents />
         </DashboardLayout>
     )
 }

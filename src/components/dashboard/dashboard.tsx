@@ -16,12 +16,12 @@ import { RecentTransactions } from "./recent-transactions";
 
 interface DashboardProps {
   activeTab: string;
-  setActiveTab: (tab: string) => void;
+  onTabChange: (tab: string) => void;
 }
 
 type TransactionInput = Omit<Transaction, "id" | "date" | "userId" | 'status'>;
 
-export function Dashboard({ activeTab, setActiveTab }: DashboardProps) {
+export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
   const { user } = useUser();
   const firestore = useFirestore();
   const [currentMonth] = useState(new Date().getMonth());
@@ -141,7 +141,7 @@ export function Dashboard({ activeTab, setActiveTab }: DashboardProps) {
   }
 
   return (
-    <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+    <Tabs value={activeTab} onValueChange={onTabChange} className="space-y-4">
       <div className="flex items-center">
         <TabsList>
           <TabsTrigger value="dashboard">Painel</TabsTrigger>

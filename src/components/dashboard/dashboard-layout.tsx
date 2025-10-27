@@ -31,22 +31,22 @@ import type { ReactNode } from 'react';
 import { ThemeToggle } from "../theme-toggle";
 
 type DashboardLayoutProps = {
-  children: (setActiveTab: (tab: string) => void) => ReactNode;
+  children: ReactNode;
   activeTab: string;
-  setActiveTab: (tab: string) => void;
+  onTabChange: (tab: string) => void;
 };
 
 
-export function DashboardLayout({ children, activeTab, setActiveTab }: DashboardLayoutProps) {
+export function DashboardLayout({ children, activeTab, onTabChange }: DashboardLayoutProps) {
   const auth = useAuth();
   const { user } = useUser();
   const router = useRouter();
 
   const navItems = [
-    { href: "#", icon: Home, label: "Painel", tab: "dashboard" },
-    { href: "#", icon: Wallet, label: "Transações", tab: "transactions" },
-    { href: "#", icon: Target, label: "Orçamentos", tab: "budgets" },
-    { href: "#", icon: BarChart3, label: "Relatórios", tab: "reports" },
+    { href: "/", icon: Home, label: "Painel", tab: "dashboard" },
+    { href: "/", icon: Wallet, label: "Transações", tab: "transactions" },
+    { href: "/", icon: Target, label: "Orçamentos", tab: "budgets" },
+    { href: "/", icon: BarChart3, label: "Relatórios", tab: "reports" },
   ];
 
   const handleLogout = async () => {
@@ -58,7 +58,14 @@ export function DashboardLayout({ children, activeTab, setActiveTab }: Dashboard
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, tab: string) => {
     e.preventDefault();
-    setActiveTab(tab);
+    if (tab === 'settings') {
+        router.push('/settings');
+    } else {
+        if(window.location.pathname.includes('/settings')) {
+            router.push('/');
+        }
+        onTabChange(tab);
+    }
   };
 
   const userAvatarUrl = user?.photoURL || `https://ui-avatars.com/api/?name=${user?.displayName || 'User'}&background=random`;
@@ -164,7 +171,7 @@ export function DashboardLayout({ children, activeTab, setActiveTab }: Dashboard
           </DropdownMenu>
         </header>
         <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6 bg-muted/40">
-          {children(setActiveTab)}
+          {children}
         </main>
       </div>
     </div>
