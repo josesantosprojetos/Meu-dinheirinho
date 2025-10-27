@@ -64,9 +64,9 @@ export function SpendingChart({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Spending by Category</CardTitle>
+        <CardTitle>Gastos por Categoria</CardTitle>
         <CardDescription>
-          A breakdown of your expenses for this month.
+          Uma análise detalhada de suas despesas para este mês.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -96,7 +96,7 @@ export function SpendingChart({
           </ChartContainer>
         ) : (
           <div className="flex h-[300px] w-full items-center justify-center">
-            <p className="text-muted-foreground">No expense data for this month.</p>
+            <p className="text-muted-foreground">Nenhum dado de despesa para este mês.</p>
           </div>
         )}
       </CardContent>

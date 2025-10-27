@@ -31,16 +31,16 @@ export function QrCodeScannerDialog({ onAddTransaction }: QrCodeScannerDialogPro
     setScanResult(decodedText);
     setOpen(false);
 
-    // For demonstration, we'll create a sample transaction from the scan
-    // In a real scenario, you'd parse the QR code URL from the nota fiscal
-    // and fetch the actual data.
+    // Para demonstração, vamos criar uma transação de exemplo a partir da leitura
+    // Em um cenário real, você analisaria a URL do QR code da nota fiscal
+    // e buscaria os dados reais.
     try {
-        // Let's assume the QR code for now contains a simple JSON
+        // Vamos supor que o QR code por enquanto contém um JSON simples
         // const parsedData = JSON.parse(decodedText);
         const newTransaction = {
             type: "expense" as "expense",
-            amount: Math.floor(Math.random() * 100) + 1, // Random amount for demo
-            category: "groceries", // Default category for demo
+            amount: Math.floor(Math.random() * 100) + 1, // Valor aleatório para demonstração
+            category: "groceries", // Categoria padrão para demonstração
             description: `Compra via QR Code: ${decodedText.substring(0, 30)}...`,
         };
         onAddTransaction(newTransaction);
@@ -51,7 +51,7 @@ export function QrCodeScannerDialog({ onAddTransaction }: QrCodeScannerDialogPro
         });
 
     } catch (error) {
-        console.error("Failed to parse QR code data", error);
+        console.error("Falha ao analisar os dados do QR code", error);
         toast({
             variant: "destructive",
             title: "Erro ao Ler QR Code",
@@ -62,9 +62,9 @@ export function QrCodeScannerDialog({ onAddTransaction }: QrCodeScannerDialogPro
   };
 
   const handleScanError = (errorMessage: string, error: Html5QrcodeError) => {
-    // We can ignore some errors like "QR code not found." which happens frequently.
+    // Podemos ignorar alguns erros como "QR code not found." que acontecem com frequência.
     if (!errorMessage.toLowerCase().includes("qr code not found")) {
-      console.error(`QR Code scan error: ${errorMessage}`);
+      console.error(`Erro na leitura do QR Code: ${errorMessage}`);
     }
   };
 
@@ -85,16 +85,16 @@ export function QrCodeScannerDialog({ onAddTransaction }: QrCodeScannerDialogPro
         scannerRef.current = scanner;
       }
     } else {
-      if (scannerRef.current && scannerRef.current.getState() === 2) { // 2 is SCANNING STATE
+      if (scannerRef.current && scannerRef.current.getState() === 2) { // 2 é o ESTADO DE LEITURA
         scannerRef.current.pause(true);
       }
     }
 
     return () => {
         if(scannerRef.current && open) {
-            // Check if clear is available before calling it
+            // Verifica se a função 'clear' está disponível antes de chamá-la
             if (typeof scannerRef.current.clear === 'function') {
-                scannerRef.current.clear().catch(err => console.error("Failed to clear scanner", err));
+                scannerRef.current.clear().catch(err => console.error("Falha ao limpar o scanner", err));
             }
             scannerRef.current = null;
         }

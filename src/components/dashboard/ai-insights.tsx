@@ -67,10 +67,10 @@ export function AiInsights({ transactions, budgets }: AiInsightsProps) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <WandSparkles className="h-5 w-5 text-primary" />
-          AI-Powered Financial Overview
+          Análise Financeira com IA
         </CardTitle>
         <CardDescription>
-          Your personalized financial health summary for this month.
+          Seu resumo personalizado da saúde financeira para este mês.
         </CardDescription>
       </CardHeader>
       <CardContent>

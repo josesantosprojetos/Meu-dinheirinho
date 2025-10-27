@@ -13,6 +13,6 @@ export async function getFinancialOverviewAction(
     return result;
   } catch (error) {
     console.error("Error fetching financial overview:", error);
-    return { error: "Failed to generate financial overview. Please try again later." };
+    return { error: "Falha ao gerar o resumo financeiro. Por favor, tente novamente mais tarde." };
   }
 }

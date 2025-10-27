@@ -34,10 +34,10 @@ import Image from "next/image";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 const navItems = [
-  { href: "#", icon: Home, label: "Dashboard" },
-  { href: "#", icon: Wallet, label: "Transactions" },
-  { href: "#", icon: BarChart3, label: "Reports" },
-  { href: "#", icon: Target, label: "Budgets" },
+  { href: "#", icon: Home, label: "Painel" },
+  { href: "#", icon: Wallet, label: "Transações" },
+  { href: "#", icon: BarChart3, label: "Relatórios" },
+  { href: "#", icon: Target, label: "Orçamentos" },
 ];
 
 export function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -71,15 +71,14 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           <div className="mt-auto p-4">
             <Card>
               <CardHeader className="p-2 pt-0 md:p-4">
-                <CardTitle>Upgrade to Pro</CardTitle>
+                <CardTitle>Atualizar para Pro</CardTitle>
                 <CardDescription>
-                  Unlock all features and get unlimited access to our support
-                  team.
+                  Desbloqueie todos os recursos e tenha acesso ilimitado à nossa equipe de suporte.
                 </CardDescription>
               </CardHeader>
               <CardContent className="p-2 pt-0 md:p-4 md:pt-0">
                 <Button size="sm" className="w-full">
-                  Upgrade
+                  Atualizar
                 </Button>
               </CardContent>
             </Card>
@@ -96,7 +95,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                 className="shrink-0 md:hidden"
               >
                 <Menu className="h-5 w-5" />
-                <span className="sr-only">Toggle navigation menu</span>
+                <span className="sr-only">Alternar menu de navegação</span>
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="flex flex-col">
@@ -121,15 +120,14 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
               <div className="mt-auto">
                 <Card>
                   <CardHeader>
-                    <CardTitle>Upgrade to Pro</CardTitle>
+                    <CardTitle>Atualizar para Pro</CardTitle>
                     <CardDescription>
-                      Unlock all features and get unlimited access to our
-                      support team.
+                      Desbloqueie todos os recursos e tenha acesso ilimitado à nossa equipe de suporte.
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
                     <Button size="sm" className="w-full">
-                      Upgrade
+                      Atualizar
                     </Button>
                   </CardContent>
                 </Card>
@@ -155,16 +153,16 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                   <CircleUser className="h-5 w-5" />
                 )}
 
-                <span className="sr-only">Toggle user menu</span>
+                <span className="sr-only">Alternar menu do usuário</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuLabel>My Account</DropdownMenuLabel>
+              <DropdownMenuLabel>Minha Conta</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>Settings</DropdownMenuItem>
-              <DropdownMenuItem>Support</DropdownMenuItem>
+              <DropdownMenuItem>Configurações</DropdownMenuItem>
+              <DropdownMenuItem>Suporte</DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>Logout</DropdownMenuItem>
+              <DropdownMenuItem>Sair</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </header>

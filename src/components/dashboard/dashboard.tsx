@@ -33,8 +33,8 @@ export function Dashboard() {
     <Tabs defaultValue="dashboard">
       <div className="flex items-center">
         <TabsList>
-          <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
-          <TabsTrigger value="budgets">Budgets</TabsTrigger>
+          <TabsTrigger value="dashboard">Painel</TabsTrigger>
+          <TabsTrigger value="budgets">Orçamentos</TabsTrigger>
         </TabsList>
       </div>
       <TabsContent value="dashboard">
