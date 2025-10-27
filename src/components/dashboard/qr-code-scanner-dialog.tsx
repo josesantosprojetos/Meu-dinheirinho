@@ -11,7 +11,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
 import { QrCode, X } from "lucide-react";
 import { Html5QrcodeScanner, Html5QrcodeError, Html5QrcodeResult } from "html5-qrcode";
@@ -129,10 +128,7 @@ export function QrCodeScannerDialog({ categories, onAddTransaction }: QrCodeScan
             description: scannedInfo.description,
             category: ''
         } : undefined}
-      >
-        {/* The trigger is now handled by the main button, this dialog is opened programmatically */}
-        <></>
-      </AddTransactionDialog>
+      />
     </>
   );
 }
