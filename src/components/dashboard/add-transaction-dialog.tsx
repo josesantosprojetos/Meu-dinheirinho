@@ -237,19 +237,6 @@ export function AddTransactionDialog({
             />
             <FormField
               control={form.control}
-              name="description"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Descrição</FormLabel>
-                  <FormControl>
-                    <Input placeholder="ex: Compras do mês" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
               name="paymentMethod"
               render={({ field }) => (
                 <FormItem>
@@ -271,6 +258,19 @@ export function AddTransactionDialog({
                       ))}
                     </SelectContent>
                   </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="description"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Descrição</FormLabel>
+                  <FormControl>
+                    <Input placeholder="EX.:Compra online" {...field} />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
