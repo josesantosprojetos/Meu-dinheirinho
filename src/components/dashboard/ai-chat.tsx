@@ -24,6 +24,7 @@ interface AiChatProps {
   onUpdateBudgets: (
     budgets: Omit<Budget, "id" | "userId" | "month" | "year">[]
   ) => void;
+  isActive: boolean;
 }
 
 interface Message {
@@ -35,6 +36,7 @@ export function AiChat({
   categories,
   onAddTransaction,
   onUpdateBudgets,
+  isActive,
 }: AiChatProps) {
   const { user } = useUser();
   const [messages, setMessages] = useState<Message[]>([
@@ -47,6 +49,7 @@ export function AiChat({
   const [isProcessing, setIsProcessing] = useState(false);
   const { toast } = useToast();
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const handleSendMessage = useCallback(
     async (text: string, currentMessages: Message[]) => {
@@ -68,7 +71,7 @@ export function AiChat({
         );
 
         const result = await processTransactionAction({
-          history: newMessages,
+          history: newMessages.map(m => ({...m, sender: m.sender === 'user' ? 'user' : 'bot'})),
           categories: serializableCategories,
         });
 
@@ -162,6 +165,13 @@ export function AiChat({
     }
   }, [messages]);
 
+  // Effect to focus the input
+  useEffect(() => {
+    if (isActive && !isProcessing && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [isActive, isProcessing, messages]);
+
   return (
     <Card className="h-[60vh] flex flex-col">
       <CardHeader>
@@ -219,6 +229,7 @@ export function AiChat({
         </div>
         <div className="relative">
           <Input
+            ref={inputRef}
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={(e) => {

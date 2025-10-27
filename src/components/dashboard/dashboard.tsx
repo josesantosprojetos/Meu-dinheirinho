@@ -140,6 +140,7 @@ export function Dashboard({ activeTab, setActiveTab }: DashboardProps) {
             categories={categories} 
             onAddTransaction={handleAddTransaction}
             onUpdateBudgets={handleUpdateBudgets}
+            isActive={activeTab === 'ai'}
           />
         </TabsContent>
       <TabsContent value="reports">
