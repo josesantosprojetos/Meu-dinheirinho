@@ -11,7 +11,8 @@ import type { Transaction, TransactionFirestore, Budget } from "@/app/types";
 import { addTransaction, updateBudgets } from "@/app/services/firestore-service";
 import { Skeleton } from "../ui/skeleton";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
-import { BarChart3 } from "lucide-react";
+import { BarChart3, WandSparkles } from "lucide-react";
+import { AiChat } from "./ai-chat";
 
 interface DashboardProps {
   activeTab: string;
@@ -113,6 +114,10 @@ export function Dashboard({ activeTab, setActiveTab }: DashboardProps) {
           <TabsTrigger value="dashboard">Painel</TabsTrigger>
           <TabsTrigger value="budgets">Orçamentos</TabsTrigger>
           <TabsTrigger value="reports">Relatórios</TabsTrigger>
+          <TabsTrigger value="ai">
+            <WandSparkles className="mr-2 h-4 w-4" />
+            IA
+          </TabsTrigger>
         </TabsList>
       </div>
       <TabsContent value="dashboard">
@@ -130,6 +135,9 @@ export function Dashboard({ activeTab, setActiveTab }: DashboardProps) {
           onUpdateBudgets={handleUpdateBudgets}
         />
       </TabsContent>
+       <TabsContent value="ai">
+          <AiChat categories={categories} onAddTransaction={handleAddTransaction} />
+        </TabsContent>
       <TabsContent value="reports">
          <Card>
             <CardHeader>
