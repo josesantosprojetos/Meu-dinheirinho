@@ -1,4 +1,4 @@
-'use server';
+"use server";
 /**
  * @fileOverview An AI flow to process natural language into a structured transaction.
  *
@@ -7,67 +7,105 @@
  * - ProcessTransactionOutput - The return type for the processTransaction function.
  */
 
-import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
+import { ai } from "@/ai/genkit";
+import { z } from "genkit";
 
 const ProcessTransactionInputSchema = z.object({
-  text: z.string().describe('The user\'s natural language input about the transaction.'),
-  categories: z.array(z.object({ value: z.string(), label: z.string(), type: z.string() })).describe('The available categories for income and expenses.'),
+  history: z
+    .array(
+      z.object({
+        sender: z.enum(["user", "bot"]),
+        text: z.string(),
+      })
+    )
+    .describe("The full conversation history between the user and the bot."),
+  categories: z
+    .array(z.object({ value: z.string(), label: z.string(), type: z.string() }))
+    .describe("The available categories for income and expenses."),
 });
-export type ProcessTransactionInput = z.infer<typeof ProcessTransactionInputSchema>;
+export type ProcessTransactionInput = z.infer<
+  typeof ProcessTransactionInputSchema
+>;
 
 const TransactionSchema = z.object({
-    type: z.enum(['income', 'expense']).describe('The type of the transaction.'),
-    amount: z.number().describe('The amount of the transaction.'),
-    category: z.string().describe('The category of the transaction. Must be one of the provided category values.'),
-    description: z.string().describe('The description of the transaction.'),
+  type: z.enum(["income", "expense"]).describe("The type of the transaction."),
+  amount: z.number().describe("The amount of the transaction."),
+  category: z
+    .string()
+    .describe(
+      "The category of the transaction. Must be one of the provided category values."
+    ),
+  description: z.string().describe("The description of the transaction."),
 });
 
 const ProcessTransactionOutputSchema = z.object({
-  isComplete: z.boolean().describe('Whether the transaction has all the necessary information to be saved.'),
-  transaction: TransactionSchema.partial().describe('The transaction data, which may be partial if isComplete is false.'),
-  followUpQuestion: z.string().optional().describe('A question to ask the user to get the missing information.'),
+  isComplete: z
+    .boolean()
+    .describe(
+      "Whether the transaction has all the necessary information to be saved."
+    ),
+  transaction: TransactionSchema.partial().describe(
+    "The transaction data, which may be partial if isComplete is false."
+  ),
+  followUpQuestion: z
+    .string()
+    .optional()
+    .describe(
+      "A question to ask the user to get the missing information."
+    ),
 });
-export type ProcessTransactionOutput = z.infer<typeof ProcessTransactionOutputSchema>;
+export type ProcessTransactionOutput = z.infer<
+  typeof ProcessTransactionOutputSchema
+>;
 
-export async function processTransaction(input: ProcessTransactionInput): Promise<ProcessTransactionOutput> {
+export async function processTransaction(
+  input: ProcessTransactionInput
+): Promise<ProcessTransactionOutput> {
   return processTransactionFlow(input);
 }
 
 const prompt = ai.definePrompt({
-  name: 'processTransactionPrompt',
+  name: "processTransactionPrompt",
   input: { schema: ProcessTransactionInputSchema },
   output: { schema: ProcessTransactionOutputSchema },
-  prompt: `You are an intelligent financial assistant for the "Meu Dinheirinho" app. Your task is to process a user's text input to create a financial transaction.
+  prompt: `Você é um assistente financeiro inteligente para o aplicativo "Meu Dinheirinho". Sua tarefa é processar uma conversa para criar uma transação financeira.
 
-User input: "{{text}}"
+Analise o histórico da conversa:
+{{#each history}}
+- {{sender}}: {{text}}
+{{/each}}
 
-Available categories:
+Categorias disponíveis:
 {{#each categories}}
 - {{label}} (value: {{value}}, type: {{type}})
 {{/each}}
 
-Analyze the user's input and extract the following information:
-1.  **type**: 'income' or 'expense'. Infer from the text. If not clear, assume 'expense'.
-2.  **amount**: The numerical value of the transaction.
-3.  **category**: The machine-readable value (e.g., 'groceries', 'salary') that best matches the user's description. It MUST be one of the provided category values.
-4.  **description**: A brief description of the transaction.
+Seu objetivo é preencher o objeto 'transaction' analisando o histórico completo.
 
-Your goal is to fill out the 'transaction' object.
+1.  **Analise o Histórico:** Leia toda a conversa para extrair as seguintes informações:
+    *   **type**: 'income' ou 'expense'. Infira do texto. Se não estiver claro, assuma 'expense'.
+    *   **amount**: O valor numérico da transação.
+    *   **category**: O 'value' da categoria que melhor corresponde à descrição do usuário. DEVE ser um dos 'values' da lista de categorias.
+    *   **description**: Uma breve descrição da transação. Se nenhuma descrição específica for dada (ex: "almoço"), use o 'label' da categoria correspondente (ex: "Refeição").
 
-- If you can extract all the required fields (type, amount, category, description), set 'isComplete' to true.
-- If any information is missing, set 'isComplete' to false and create a friendly, clear 'followUpQuestion' in Brazilian Portuguese asking the user for the specific missing piece of information. For example, if the category is missing, ask "Em qual categoria você gostaria de adicionar esta despesa?". If the amount is missing, ask for the value.
-- The description can be inferred from the text (e.g., if the user says "compra de pão", the description is "compra de pão"). If no specific description is given, use the category label as the description.
+2.  **Verifique a Completude:**
+    *   Se você conseguiu extrair todas as informações necessárias (type, amount, category, description) do histórico, defina 'isComplete' como true.
+    *   Se alguma informação estiver faltando, defina 'isComplete' como false e crie uma 'followUpQuestion' amigável e clara em português do Brasil, perguntando APENAS pela informação que está faltando. NÃO faça a mesma pergunta duas vezes.
+
+Exemplos de perguntas de acompanhamento:
+- Se a categoria estiver faltando: "Em qual categoria você gostaria de adicionar esta despesa?"
+- Se o valor estiver faltando: "Qual foi o valor?"
+- Se a descrição não estiver clara: "Você poderia dar uma descrição para esta transação?"
 `,
 });
 
 const processTransactionFlow = ai.defineFlow(
   {
-    name: 'processTransactionFlow',
+    name: "processTransactionFlow",
     inputSchema: ProcessTransactionInputSchema,
     outputSchema: ProcessTransactionOutputSchema,
   },
-  async input => {
+  async (input) => {
     const { output } = await prompt(input);
     return output!;
   }
