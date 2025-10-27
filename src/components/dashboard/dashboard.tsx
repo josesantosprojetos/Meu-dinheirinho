@@ -28,6 +28,8 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
   const [currentYear] = useState(new Date().getFullYear());
 
   const [localTransactions, setLocalTransactions] = useState<Transaction[]>([]);
+  const [localBudgets, setLocalBudgets] = useState<Budget[]>([]);
+
 
   // We will keep fetching from firestore to populate initial data if any.
   // But all new transactions will be handled locally while firebase is down.
@@ -84,7 +86,9 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
     setLocalTransactions(firestoreTransactions);
   }, [transactionsData]);
 
-  const budgets: Budget[] = budgetsData || [];
+  useEffect(() => {
+    setLocalBudgets(budgetsData || []);
+  }, [budgetsData]);
 
   const handleSaveTransaction = (
     transaction: TransactionInput,
@@ -132,6 +136,22 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
 
 
   const handleUpdateBudgets = (newBudgets: Omit<Budget, 'id' | 'userId' | 'month' | 'year'>[]) => {
+     // --- Local State Update ---
+    const month = new Date().getMonth() + 1;
+    const year = new Date().getFullYear();
+
+    const updatedLocalBudgets = newBudgets.map(b => ({
+        ...b,
+        id: `local-${b.category}-${month}-${year}`, // create a stable local id
+        userId: user?.uid || 'local-user',
+        month,
+        year,
+    }));
+    
+    // This is a simple merge. A more complex logic could merge based on category.
+    setLocalBudgets(updatedLocalBudgets);
+    
+    // --- Firestore Update (will fail silently if offline, but is ready for when it's back) ---
     if (!user || !firestore) return;
     updateBudgets(firestore, user.uid, newBudgets);
   };
@@ -187,7 +207,7 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
       <TabsContent value="dashboard">
         <MainDashboard
           transactions={activeTransactions}
-          budgets={budgets}
+          budgets={localBudgets}
           categories={categories}
           onSaveTransaction={handleSaveTransaction}
           onDeleteTransaction={handleDeleteTransaction}
@@ -203,7 +223,7 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
       </TabsContent>
       <TabsContent value="budgets">
         <BudgetView
-          budgets={budgets}
+          budgets={localBudgets}
           categories={categories.filter((c) => c.type === "expense")}
           onUpdateBudgets={handleUpdateBudgets}
         />
@@ -233,3 +253,5 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
     </Tabs>
   );
 }
+
+    
