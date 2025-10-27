@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Logo } from "../logo";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { useAuth, useUser } from "@/firebase";
@@ -42,9 +42,10 @@ export function DashboardLayout({ children, activeTab, setActiveTab }: Dashboard
   const router = useRouter();
 
   const navItems = [
-    { href: "/", icon: Home, label: "Painel", tab: "dashboard" },
+    { href: "#", icon: Home, label: "Painel", tab: "dashboard" },
     { href: "#", icon: Wallet, label: "Transações", tab: "dashboard" },
     { href: "#", icon: Target, label: "Orçamentos", tab: "budgets" },
+    { href: "#", icon: BarChart3, label: "Relatórios", tab: "reports" },
   ];
 
   const handleLogout = async () => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { categories } from "@/app/data";
 import { MainDashboard } from "./main-dashboard";
@@ -10,6 +10,8 @@ import { collection, query, where, orderBy, Timestamp } from "firebase/firestore
 import type { Transaction, TransactionFirestore, Budget } from "@/app/types";
 import { addTransaction, updateBudgets } from "@/app/services/firestore-service";
 import { Skeleton } from "../ui/skeleton";
+import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
+import { BarChart3 } from "lucide-react";
 
 interface DashboardProps {
   activeTab: string;
@@ -110,6 +112,7 @@ export function Dashboard({ activeTab, setActiveTab }: DashboardProps) {
         <TabsList>
           <TabsTrigger value="dashboard">Painel</TabsTrigger>
           <TabsTrigger value="budgets">Orçamentos</TabsTrigger>
+          <TabsTrigger value="reports">Relatórios</TabsTrigger>
         </TabsList>
       </div>
       <TabsContent value="dashboard">
@@ -126,6 +129,22 @@ export function Dashboard({ activeTab, setActiveTab }: DashboardProps) {
           categories={categories.filter((c) => c.type === "expense")}
           onUpdateBudgets={handleUpdateBudgets}
         />
+      </TabsContent>
+      <TabsContent value="reports">
+         <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                    <BarChart3 className="h-5 w-5 text-primary" />
+                    Relatórios
+                </CardTitle>
+            </CardHeader>
+            <CardContent>
+                <div className="text-center py-12">
+                    <p className="text-muted-foreground">A funcionalidade de relatórios está em desenvolvimento.</p>
+                    <p className="text-sm text-muted-foreground/80">Volte em breve para ver gráficos e análises avançadas de suas finanças!</p>
+                </div>
+            </CardContent>
+         </Card>
       </TabsContent>
     </Tabs>
   );
