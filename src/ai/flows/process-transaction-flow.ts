@@ -84,9 +84,16 @@ Analise o histórico da conversa:
 - {{sender}}: {{text}}
 {{/each}}
 
-Categorias disponíveis para despesas (orçamentos só podem ser de despesa):
+Categorias de despesa disponíveis (orçamentos só podem ser de despesa):
 {{#each categories}}
 {{#if (eq type "expense")}}
+- {{label}} (value: {{value}})
+{{/if}}
+{{/each}}
+
+Categorias de receita disponíveis:
+{{#each categories}}
+{{#if (eq type "income")}}
 - {{label}} (value: {{value}})
 {{/if}}
 {{/each}}
@@ -109,19 +116,17 @@ Seu objetivo é primeiro determinar a intenção do usuário e depois preencher 
     *   Verifique se 'type', 'amount', 'category', e 'description' estão presentes. Se sim, 'isComplete' é true.
 
     **Se a intenção for 'setBudget':**
+    *   **REGRA IMPORTANTE: Orçamentos SÓ podem ser definidos para categorias de DESPESA.**
     *   Preencha o objeto 'budget'.
-    *   **category**: O 'value' da categoria de despesa.
+    *   **category**: O 'value' da categoria de despesa. Se o usuário tentar usar uma categoria de receita, gere uma followUpQuestion explicando a regra e pedindo uma categoria de despesa.
     *   **amount**: O valor numérico do orçamento.
-    *   Verifique se 'category' e 'amount' estão presentes. Se sim, 'isComplete' é true.
+    *   Verifique se 'category' (de despesa) e 'amount' estão presentes. Se sim, 'isComplete' é true.
 
 3.  **Peça Esclarecimentos (se 'isComplete' for false):**
     *   Se alguma informação estiver faltando para a intenção detectada, defina 'isComplete' como false.
     *   Crie uma 'followUpQuestion' amigável em português do Brasil, perguntando APENAS pela informação que falta. NÃO faça a mesma pergunta duas vezes.
+    *   Se o usuário tentar definir um orçamento para uma receita, sua pergunta deve ser: "Orçamentos só podem ser definidos para categorias de despesa. Para qual categoria de despesa você gostaria de definir este orçamento?"
     *   Defina a intenção como 'clarification' se você estiver fazendo uma pergunta.
-
-Exemplos de perguntas:
-- Se a categoria estiver faltando para um orçamento: "Para qual categoria você gostaria de definir este orçamento?"
-- Se o valor estiver faltando para uma transação: "Qual foi o valor?"
 `,
 });
 
@@ -132,7 +137,20 @@ const processTransactionFlow = ai.defineFlow(
     outputSchema: ProcessTransactionOutputSchema,
   },
   async (input) => {
-    const { output } = await prompt(input);
-    return output!;
+    try {
+        const { output } = await prompt(input);
+        if (!output) {
+            throw new Error("A IA não retornou uma saída válida.");
+        }
+        return output;
+    } catch (e: any) {
+        console.error("Erro no fluxo da IA:", e);
+        // Retorna uma resposta de erro estruturada
+        return {
+            intent: "clarification",
+            isComplete: false,
+            followUpQuestion: "Desculpe, tive um problema ao processar sua solicitação. Poderia tentar novamente de uma forma diferente?",
+        };
+    }
   }
 );
