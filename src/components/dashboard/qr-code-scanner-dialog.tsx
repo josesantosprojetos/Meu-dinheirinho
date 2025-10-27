@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { QrCode, X } from "lucide-react";
-import { Html5QrcodeScanner, Html5QrcodeError, Html5QrcodeResult } from "html5-qrcode";
+import { Html5Qrcode, Html5QrcodeError, Html5QrcodeResult } from "html5-qrcode";
 import type { Transaction, Category } from "@/app/types";
 import { AddTransactionDialog } from "./add-transaction-dialog";
 
@@ -30,64 +30,85 @@ interface ScannedTransactionInfo {
   description: string;
 }
 
+const QR_READER_ID = "qr-reader";
+
+
 export function QrCodeScannerDialog({ categories, onAddTransaction }: QrCodeScannerDialogProps) {
   const [openScanner, setOpenScanner] = useState(false);
   const [scannedInfo, setScannedInfo] = useState<ScannedTransactionInfo | null>(null);
-  const scannerRef = useRef<Html5QrcodeScanner | null>(null);
   const { toast } = useToast();
 
-  const handleScanSuccess = (decodedText: string, result: Html5QrcodeResult) => {
-    setOpenScanner(false);
-
-    // Simulate extracting data from the QR code URL.
-    // In a real scenario, this would involve fetching the URL and parsing the content.
-    // For this demo, we'll use a random realistic amount.
-    const simulatedAmount = parseFloat((Math.random() * 250 + 10).toFixed(2));
-    
-    setScannedInfo({
-      amount: simulatedAmount,
-      description: "Despesa de Nota Fiscal (QR Code)",
-    });
-
-    toast({
-        title: "QR Code Lido com Sucesso!",
-        description: `Valor simulado: ${new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(simulatedAmount)}. Por favor, categorize a despesa.`,
-    });
-  };
-
-  const handleScanError = (errorMessage: string, error: Html5QrcodeError) => {
-    if (!errorMessage.toLowerCase().includes("qr code not found")) {
-      console.error(`Erro na leitura do QR Code: ${errorMessage}`);
-    }
-  };
-
   useEffect(() => {
-    if (openScanner) {
-      if (!scannerRef.current) {
-        const scanner = new Html5QrcodeScanner(
-          "qr-reader",
-          {
-            fps: 10,
-            qrbox: { width: 250, height: 250 },
-            rememberLastUsedCamera: true,
-            supportedScanTypes: [],
-          },
-          false // verbose
-        );
-        scanner.render(handleScanSuccess, handleScanError);
-        scannerRef.current = scanner;
-      } else if (scannerRef.current.getState() !== 2) { // 2 = SCANNING
-        scannerRef.current.render(handleScanSuccess, handleScanError);
-      }
+    if (!openScanner) {
+      return;
     }
+    
+    // Ensure the DOM element is ready
+    const qrReaderElement = document.getElementById(QR_READER_ID);
+    if (!qrReaderElement) {
+        console.error("QR reader element not found.");
+        return;
+    }
+
+    const html5QrCode = new Html5Qrcode(QR_READER_ID, false);
+    
+    const handleScanSuccess = (decodedText: string, result: Html5QrcodeResult) => {
+        setOpenScanner(false); // Close scanner dialog on success
+
+        const simulatedAmount = parseFloat((Math.random() * 250 + 10).toFixed(2));
+        
+        setScannedInfo({
+        amount: simulatedAmount,
+        description: "Despesa de Nota Fiscal (QR Code)",
+        });
+
+        toast({
+            title: "QR Code Lido com Sucesso!",
+            description: `Valor simulado: ${new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(simulatedAmount)}. Por favor, categorize a despesa.`,
+        });
+    };
+
+    const handleScanError = (errorMessage: string, error: Html5QrcodeError) => {
+        if (!errorMessage.toLowerCase().includes("qr code not found")) {
+            console.error(`Erro na leitura do QR Code: ${errorMessage}`);
+        }
+    };
+    
+    const config = {
+        fps: 10,
+        qrbox: { width: 250, height: 250 },
+        rememberLastUsedCamera: true,
+        supportedScanTypes: [],
+    };
+
+    html5QrCode.start(
+        { facingMode: "environment" },
+        config,
+        handleScanSuccess,
+        handleScanError
+    ).catch(err => {
+        console.error("Unable to start QR Code scanner.", err)
+        toast({
+            variant: "destructive",
+            title: "Erro na Câmera",
+            description: "Não foi possível iniciar o leitor de QR code. Verifique as permissões da câmera."
+        })
+    });
+
 
     return () => {
-      if (scannerRef.current && scannerRef.current.isScanning) {
-        scannerRef.current.clear().catch(err => console.error("Falha ao limpar o scanner", err));
-        scannerRef.current = null;
-      }
+      const stopScanner = async () => {
+          try {
+              if (html5QrCode && html5QrCode.isScanning) {
+                  await html5QrCode.stop();
+              }
+          } catch (err) {
+              console.error("Falha ao parar o scanner de QR Code.", err);
+          }
+      };
+      stopScanner();
     };
-  }, [openScanner]);
+  }, [openScanner, toast]);
   
   const onDialogClose = () => {
     setScannedInfo(null);
@@ -114,7 +135,7 @@ export function QrCodeScannerDialog({ categories, onAddTransaction }: QrCodeScan
               Aponte a câmera para o QR code para simular a leitura do valor.
             </DialogDescription>
           </DialogHeader>
-          <div id="qr-reader" className="w-full"></div>
+          <div id={QR_READER_ID} className="w-full"></div>
           <DialogFooter>
               <Button variant="outline" onClick={() => setOpenScanner(false)}>
                   <X className="mr-2 h-4 w-4" /> Fechar
@@ -140,3 +161,5 @@ export function QrCodeScannerDialog({ categories, onAddTransaction }: QrCodeScan
     </>
   );
 }
+
+    
