@@ -51,7 +51,7 @@ export function RecentTransactions({
           </CardDescription>
         </div>
         <div className="ml-auto flex items-center gap-2">
-          <QrCodeScannerDialog onAddTransaction={onAddTransaction} />
+          <QrCodeScannerDialog categories={categories} onAddTransaction={onAddTransaction} />
           <AddTransactionDialog
             categories={categories}
             onAddTransaction={onAddTransaction}

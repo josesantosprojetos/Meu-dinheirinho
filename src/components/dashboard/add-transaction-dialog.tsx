@@ -31,7 +31,7 @@ import {
 } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import type { Category, Transaction } from "@/app/types";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 
 const formSchema = z.object({
@@ -41,33 +41,59 @@ const formSchema = z.object({
   description: z.string().min(1, "A descrição é obrigatória"),
 });
 
+type FormValues = z.infer<typeof formSchema>;
+
 interface AddTransactionDialogProps {
   children: React.ReactNode;
   categories: Category[];
   onAddTransaction: (transaction: Omit<Transaction, "id" | "date" | "userId">) => void;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  initialValues?: Partial<FormValues>;
 }
 
 export function AddTransactionDialog({
   children,
   categories,
   onAddTransaction,
+  open: controlledOpen,
+  onOpenChange: setControlledOpen,
+  initialValues
 }: AddTransactionDialogProps) {
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = setControlledOpen ?? setInternalOpen;
+  
   const [transactionType, setTransactionType] = useState<"income" | "expense">(
-    "expense"
+    initialValues?.type || "expense"
   );
   const { toast } = useToast();
 
-  const form = useForm<z.infer<typeof formSchema>>({
+  const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       type: "expense",
       amount: 0,
       category: "",
       description: "",
+      ...initialValues,
     },
   });
-  
+
+  useEffect(() => {
+    if (initialValues) {
+      form.reset({
+        type: "expense",
+        amount: 0,
+        category: "",
+        description: "",
+        ...initialValues
+      });
+      setTransactionType(initialValues.type || 'expense');
+    }
+  }, [initialValues, form]);
+
+
   const filteredCategories = categories.filter(c => c.type === transactionType);
 
   function onSubmit(values: z.infer<typeof formSchema>) {
@@ -78,12 +104,28 @@ export function AddTransactionDialog({
         description: `Sua ${values.type === 'income' ? 'receita' : 'despesa'} de ${formattedAmount} foi registrada.`,
     });
     setOpen(false);
-    form.reset();
+    form.reset({
+      type: "expense",
+      amount: 0,
+      category: "",
+      description: "",
+    });
     setTransactionType("expense");
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(isOpen) => {
+        if (!isOpen) {
+            form.reset({
+                type: "expense",
+                amount: 0,
+                category: "",
+                description: "",
+            });
+            setTransactionType("expense");
+        }
+        setOpen(isOpen);
+    }}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
@@ -109,6 +151,7 @@ export function AddTransactionDialog({
                       }}
                       defaultValue={field.value}
                       className="flex space-x-4"
+                      value={transactionType}
                     >
                       <FormItem className="flex items-center space-x-2 space-y-0">
                         <FormControl>

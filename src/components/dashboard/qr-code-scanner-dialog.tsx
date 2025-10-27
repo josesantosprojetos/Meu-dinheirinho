@@ -15,61 +15,53 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
 import { QrCode, X } from "lucide-react";
 import { Html5QrcodeScanner, Html5QrcodeError, Html5QrcodeResult } from "html5-qrcode";
-import type { Transaction } from "@/app/types";
+import type { Transaction, Category } from "@/app/types";
+import { AddTransactionDialog } from "./add-transaction-dialog";
 
 interface QrCodeScannerDialogProps {
+  categories: Category[];
   onAddTransaction: (transaction: Omit<Transaction, "id" | "date" | "userId">) => void;
 }
 
-export function QrCodeScannerDialog({ onAddTransaction }: QrCodeScannerDialogProps) {
-  const [open, setOpen] = useState(false);
-  const [scanResult, setScanResult] = useState<string | null>(null);
+// Data to be passed to the AddTransactionDialog after scanning
+interface ScannedTransactionInfo {
+  amount: number;
+  description: string;
+}
+
+export function QrCodeScannerDialog({ categories, onAddTransaction }: QrCodeScannerDialogProps) {
+  const [openScanner, setOpenScanner] = useState(false);
+  const [scannedInfo, setScannedInfo] = useState<ScannedTransactionInfo | null>(null);
   const scannerRef = useRef<Html5QrcodeScanner | null>(null);
   const { toast } = useToast();
 
   const handleScanSuccess = (decodedText: string, result: Html5QrcodeResult) => {
-    setScanResult(decodedText);
-    setOpen(false);
+    setOpenScanner(false);
 
-    // Para demonstração, vamos criar uma transação de exemplo a partir da leitura
-    // Em um cenário real, você analisaria a URL do QR code da nota fiscal
-    // e buscaria os dados reais.
-    try {
-        // Vamos supor que o QR code por enquanto contém um JSON simples
-        // const parsedData = JSON.parse(decodedText);
-        const newTransaction = {
-            type: "expense" as "expense",
-            amount: Math.floor(Math.random() * 100) + 1, // Valor aleatório para demonstração
-            category: "groceries", // Categoria padrão para demonstração
-            description: `Compra via QR Code: ${decodedText.substring(0, 30)}...`,
-        };
-        onAddTransaction(newTransaction);
-        const formattedAmount = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(newTransaction.amount);
-        toast({
-            title: "Despesa Adicionada via QR Code",
-            description: `Sua despesa de ${formattedAmount} foi registrada com sucesso.`,
-        });
+    // Simulate extracting data from the QR code URL.
+    // In a real scenario, this would involve fetching the URL and parsing the content.
+    // For this demo, we'll use a random realistic amount.
+    const simulatedAmount = parseFloat((Math.random() * 250 + 10).toFixed(2));
+    
+    setScannedInfo({
+      amount: simulatedAmount,
+      description: "Despesa de Nota Fiscal (QR Code)",
+    });
 
-    } catch (error) {
-        console.error("Falha ao analisar os dados do QR code", error);
-        toast({
-            variant: "destructive",
-            title: "Erro ao Ler QR Code",
-            description: "O conteúdo do QR code não é válido. Tente novamente.",
-        });
-    }
-
+    toast({
+        title: "QR Code Lido com Sucesso!",
+        description: `Valor simulado: ${new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(simulatedAmount)}. Por favor, categorize a despesa.`,
+    });
   };
 
   const handleScanError = (errorMessage: string, error: Html5QrcodeError) => {
-    // Podemos ignorar alguns erros como "QR code not found." que acontecem com frequência.
     if (!errorMessage.toLowerCase().includes("qr code not found")) {
       console.error(`Erro na leitura do QR Code: ${errorMessage}`);
     }
   };
 
   useEffect(() => {
-    if (open) {
+    if (openScanner) {
       if (!scannerRef.current) {
         const scanner = new Html5QrcodeScanner(
           "qr-reader",
@@ -83,53 +75,64 @@ export function QrCodeScannerDialog({ onAddTransaction }: QrCodeScannerDialogPro
         );
         scanner.render(handleScanSuccess, handleScanError);
         scannerRef.current = scanner;
-      } else {
-        if(scannerRef.current.getState() !== 2) { // NOT SCANNING
-            scannerRef.current.render(handleScanSuccess, handleScanError);
-        }
+      } else if (scannerRef.current.getState() !== 2) { // 2 = SCANNING
+        scannerRef.current.render(handleScanSuccess, handleScanError);
       }
     }
 
     return () => {
-        if(scannerRef.current) {
-            scannerRef.current.clear().catch(err => console.error("Falha ao limpar o scanner", err));
-            scannerRef.current = null;
-        }
+      if (scannerRef.current && scannerRef.current.isScanning) {
+        scannerRef.current.clear().catch(err => console.error("Falha ao limpar o scanner", err));
+        scannerRef.current = null;
+      }
     };
-  }, [open]);
-
+  }, [openScanner]);
+  
+  const onDialogClose = () => {
+    setScannedInfo(null);
+  }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button variant="outline" size="sm" className="h-8 gap-1">
-          <QrCode className="h-4 w-4" />
-          <span className="hidden sm:inline">Ler Nota Fiscal</span>
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Ler QR Code da Nota Fiscal</DialogTitle>
-          <DialogDescription>
-            Aponte a câmera para o QR code da nota fiscal para adicionar a
-            despesa automaticamente.
-          </DialogDescription>
-        </DialogHeader>
-        <div id="qr-reader" className="w-full"></div>
-        {scanResult && (
-            <Alert>
-                <AlertTitle>Leitura Concluída</AlertTitle>
-                <AlertDescription>
-                    <p className="truncate">Resultado: {scanResult}</p>
-                </AlertDescription>
-            </Alert>
-        )}
-        <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)}>
-                <X className="mr-2 h-4 w-4" /> Fechar
-            </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <>
+      <Dialog open={openScanner} onOpenChange={setOpenScanner}>
+        <DialogTrigger asChild>
+          <Button variant="outline" size="sm" className="h-8 gap-1">
+            <QrCode className="h-4 w-4" />
+            <span className="hidden sm:inline">Ler Nota Fiscal</span>
+          </Button>
+        </DialogTrigger>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Ler QR Code da Nota Fiscal</DialogTitle>
+            <DialogDescription>
+              Aponte a câmera para o QR code para simular a leitura do valor.
+            </DialogDescription>
+          </DialogHeader>
+          <div id="qr-reader" className="w-full"></div>
+          <DialogFooter>
+              <Button variant="outline" onClick={() => setOpenScanner(false)}>
+                  <X className="mr-2 h-4 w-4" /> Fechar
+              </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      
+      {/* This AddTransactionDialog is now controlled by the state from the QR scan */}
+      <AddTransactionDialog
+        categories={categories}
+        onAddTransaction={onAddTransaction}
+        open={!!scannedInfo}
+        onOpenChange={(isOpen) => !isOpen && onDialogClose()}
+        initialValues={scannedInfo ? {
+            type: 'expense',
+            amount: scannedInfo.amount,
+            description: scannedInfo.description,
+            category: ''
+        } : undefined}
+      >
+        {/* The trigger is now handled by the main button, this dialog is opened programmatically */}
+        <></>
+      </AddTransactionDialog>
+    </>
   );
 }
