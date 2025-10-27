@@ -138,19 +138,20 @@ const processTransactionFlow = ai.defineFlow(
   },
   async (input) => {
     try {
-        const { output } = await prompt(input);
-        if (!output) {
-            throw new Error("A IA não retornou uma saída válida.");
-        }
-        return output;
+      const { output } = await prompt(input);
+      if (!output) {
+        throw new Error("A IA não retornou uma saída válida.");
+      }
+      return output;
     } catch (e: any) {
-        console.error("Erro no fluxo da IA:", e);
-        // Retorna uma resposta de erro estruturada
-        return {
-            intent: "clarification",
-            isComplete: false,
-            followUpQuestion: "Desculpe, tive um problema ao processar sua solicitação. Poderia tentar novamente de uma forma diferente?",
-        };
+      console.error("Erro no fluxo da IA:", e);
+      // Retorna uma resposta de erro estruturada em vez de quebrar
+      return {
+        intent: "clarification",
+        isComplete: false,
+        followUpQuestion:
+          "Desculpe, tive um problema ao processar sua solicitação. Poderia tentar novamente de uma forma diferente?",
+      };
     }
   }
 );
