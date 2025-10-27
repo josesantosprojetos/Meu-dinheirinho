@@ -11,7 +11,7 @@ const ptSans = PT_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "FinTrack",
+  title: "Meu Dinheirinho",
   description: "Seu companheiro pessoal de orçamento e controle de despesas.",
 };
 
