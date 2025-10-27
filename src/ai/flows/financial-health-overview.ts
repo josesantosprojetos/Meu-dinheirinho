@@ -16,7 +16,7 @@ const FinancialHealthOverviewInputSchema = z.object({
   expenses: z.number().describe('Total monthly expenses.'),
   budgetGoals: z
     .record(z.string(), z.number())
-    .describe('A map of category to monthly budget goal for that category.'),
+    .describe('A map of category to monthly budget goal for that category. Can be empty.'),
 });
 export type FinancialHealthOverviewInput = z.infer<typeof FinancialHealthOverviewInputSchema>;
 
@@ -33,11 +33,21 @@ const financialHealthOverviewPrompt = ai.definePrompt({
   name: 'financialHealthOverviewPrompt',
   input: {schema: FinancialHealthOverviewInputSchema},
   output: {schema: FinancialHealthOverviewOutputSchema},
-  prompt: `Você é um consultor financeiro. Com base na renda, despesas e metas de orçamento do usuário, forneça um resumo de sua saúde financeira. Seja conciso e use português do Brasil.
+  prompt: `Você é um consultor financeiro. Com base nos dados a seguir, forneça um resumo conciso (2-3 frases) da saúde financeira do usuário em português do Brasil.
 
-Renda: {{income}}
-Despesas: {{expenses}}
-Metas de Orçamento: {{#each budgetGoals}}{{{@key}}}: {{{this}}}{{#unless @last}}, {{/unless}}{{/each}}`,
+Renda Mensal: {{income}}
+Despesas Mensais: {{expenses}}
+
+Metas de Orçamento Mensal:
+{{#if (Object.keys budgetGoals).length}}
+  {{#each budgetGoals}}
+    - {{@key}}: {{this}}
+  {{/each}}
+{{else}}
+  Nenhum orçamento definido.
+{{/if}}
+
+Analise o balanço entre receitas e despesas. Se houver orçamentos, comente brevemente se as despesas estão dentro do esperado. Dê um feedback construtivo.`,
 });
 
 const financialHealthOverviewFlow = ai.defineFlow(
@@ -48,6 +58,9 @@ const financialHealthOverviewFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await financialHealthOverviewPrompt(input);
-    return output!;
+    if (!output) {
+      throw new Error('A IA não conseguiu gerar um resumo financeiro.');
+    }
+    return output;
   }
 );

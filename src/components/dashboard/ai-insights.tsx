@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import {
   Card,
   CardContent,
@@ -27,28 +27,40 @@ export function AiInsights({ transactions, budgets }: AiInsightsProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // Memoize calculated totals to prevent re-running on every render
+  const financialData = useMemo(() => {
+    const totalIncome = transactions
+      .filter((t) => t.type === "income")
+      .reduce((sum, t) => sum + t.amount, 0);
+
+    const totalExpenses = transactions
+      .filter((t) => t.type === "expense")
+      .reduce((sum, t) => sum + t.amount, 0);
+
+    const budgetGoals = budgets.reduce(
+      (acc, budget) => ({ ...acc, [budget.category]: budget.amount }),
+      {}
+    );
+    
+    return { totalIncome, totalExpenses, budgetGoals };
+  }, [transactions, budgets]);
+
   useEffect(() => {
     async function fetchOverview() {
+      // Don't call AI if there are no transactions to analyze.
+      if (transactions.length === 0) {
+        setOverview({ summary: "Nenhuma transação registrada ainda. Adicione algumas para que eu possa analisar sua saúde financeira." });
+        setLoading(false);
+        return;
+      }
+
       setLoading(true);
       setError(null);
 
-      const totalIncome = transactions
-        .filter((t) => t.type === "income")
-        .reduce((sum, t) => sum + t.amount, 0);
-
-      const totalExpenses = transactions
-        .filter((t) => t.type === "expense")
-        .reduce((sum, t) => sum + t.amount, 0);
-
-      const budgetGoals = budgets.reduce(
-        (acc, budget) => ({ ...acc, [budget.category]: budget.amount }),
-        {}
-      );
-
       const result = await getFinancialOverviewAction({
-        income: totalIncome,
-        expenses: totalExpenses,
-        budgetGoals,
+        income: financialData.totalIncome,
+        expenses: financialData.totalExpenses,
+        budgetGoals: financialData.budgetGoals,
       });
 
       if (result.error) {
@@ -60,7 +72,7 @@ export function AiInsights({ transactions, budgets }: AiInsightsProps) {
     }
 
     fetchOverview();
-  }, [transactions, budgets]);
+  }, [transactions, financialData]); // Depend on transactions and the memoized data
 
   return (
     <Card>

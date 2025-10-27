@@ -11,7 +11,7 @@ import {
   CardDescription,
 } from "@/components/ui/card";
 import { WandSparkles, Bot, User, CornerDownLeft } from "lucide-react";
-import { processTransactionAction, updateBudgetsAction } from "@/app/actions";
+import { processTransactionAction } from "@/app/actions";
 import { useToast } from "@/hooks/use-toast";
 import type { Category, Transaction, Budget } from "@/app/types";
 import { useUser } from "@/firebase";
@@ -76,6 +76,7 @@ export function AiChat({
         });
 
         if (result.error) {
+          // This path handles errors from the server action itself
           throw new Error(result.error);
         }
 
@@ -102,38 +103,35 @@ export function AiChat({
                 description: `${description} foi registrada com sucesso.`,
               });
             } else {
-              throw new Error("A transação retornada pela IA estava incompleta.");
+               botResponses.push({ sender: "bot", text: "A IA retornou uma transação incompleta. Por favor, tente novamente." });
             }
           } else if (result.intent === "setBudget" && result.budget) {
             const { category, amount } = result.budget;
             const categoryInfo = categories.find((c) => c.value === category);
             if (category && amount && categoryInfo) {
-                // We call the server action directly here
-                const updateResult = await updateBudgetsAction(user.uid, [{ category, amount }]);
-                if (updateResult.error) {
-                    throw new Error(updateResult.error);
-                }
-
-              botResponses.push({
-                sender: "bot",
-                text: `Entendido! Defini o orçamento para ${
-                  categoryInfo.label
-                } em ${new Intl.NumberFormat("pt-BR", {
-                  style: "currency",
-                  currency: "BRL",
-                }).format(amount)}.`,
-              });
-              toast({
-                title: "Orçamento Definido com IA",
-                description: `O orçamento para ${categoryInfo.label} foi salvo.`,
-              });
+                // Correctly call the onUpdateBudgets function passed via props
+                onUpdateBudgets([{ category, amount }]);
+                botResponses.push({
+                    sender: "bot",
+                    text: `Entendido! Defini o orçamento para ${
+                    categoryInfo.label
+                    } em ${new Intl.NumberFormat("pt-BR", {
+                    style: "currency",
+                    currency: "BRL",
+                    }).format(amount)}.`,
+                });
+                toast({
+                    title: "Orçamento Definido com IA",
+                    description: `O orçamento para ${categoryInfo.label} foi salvo.`,
+                });
             } else {
-              throw new Error("O orçamento retornado pela IA estava incompleto.");
+              botResponses.push({ sender: "bot", text: "A IA retornou um orçamento incompleto. Por favor, tente novamente." });
             }
           }
         } else if (result.followUpQuestion) {
           botResponses.push({ sender: "bot", text: result.followUpQuestion });
         } else {
+          // Fallback if AI returns an unexpected state
           botResponses.push({
             sender: "bot",
             text: `Não entendi. Você pode tentar de novo? Por exemplo: "Gastei R$ 50 no mercado".`,
@@ -142,7 +140,7 @@ export function AiChat({
 
         setMessages((prev) => [...prev, ...botResponses]);
       } catch (error) {
-        console.error(error);
+        console.error("Error in handleSendMessage:", error);
         const errorMessage =
           error instanceof Error
             ? error.message
@@ -168,7 +166,7 @@ export function AiChat({
   // Effect to focus the input
   useEffect(() => {
     if (isActive && !isProcessing && inputRef.current) {
-      inputRef.current.focus();
+      setTimeout(() => inputRef.current?.focus(), 0);
     }
   }, [isActive, isProcessing, messages]);
 

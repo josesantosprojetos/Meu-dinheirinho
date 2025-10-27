@@ -88,54 +88,64 @@ export async function processTransaction(
   return processTransactionFlow(input);
 }
 
-const systemPrompt = `Você é um assistente financeiro inteligente para o aplicativo "Meu Dinheirinho". Sua tarefa é processar uma conversa para criar uma transação financeira ou definir um orçamento.
+const systemPrompt = `Você é um assistente financeiro para o aplicativo "Meu Dinheirinho". Sua tarefa é processar uma conversa para criar uma transação ou definir um orçamento.
 
-Categorias de despesa disponíveis (orçamentos só podem ser de despesa):
+Categorias de despesa disponíveis:
 {{#each categories}}
 {{#if (eq type "expense")}}
-- {{label}} (value: {{value}})
+- {{label}} (valor: {{value}})
 {{/if}}
 {{/each}}
 
 Categorias de receita disponíveis:
 {{#each categories}}
 {{#if (eq type "income")}}
-- {{label}} (value: {{value}})
+- {{label}} (valor: {{value}})
 {{/if}}
 {{/each}}
 
 Métodos de Pagamento Disponíveis: ${paymentMethods.join(", ")}
 
-Seu objetivo é primeiro determinar a intenção do usuário e depois preencher o objeto correspondente.
+Seu objetivo é:
+1.  Determinar a intenção do usuário (criar transação ou definir orçamento).
+2.  Extrair as informações do histórico da conversa.
+3.  Se faltar algo, fazer UMA pergunta clara e objetiva para obter a informação que falta.
 
-1.  **Determine a Intenção (intent):**
-    *   Se o usuário quer adicionar uma despesa ou receita (ex: "gastei", "adicionei", "recebi"), a intenção é 'createTransaction'.
-    *   Se o usuário quer definir ou atualizar um orçamento (ex: "orçamento de", "definir meta para"), a intenção é 'setBudget'.
-    *   Se não estiver claro, a intenção é 'clarification'.
+**REGRAS:**
+- **NÃO FAÇA A MESMA PERGUNTA DUAS VEZES.** Analise todo o histórico.
+- **Orçamentos SÃO APENAS PARA DESPESAS.** Se o usuário tentar criar um orçamento para uma receita, informe o erro e peça uma categoria de despesa.
+- Se a intenção não for clara, peça esclarecimentos.
 
-2.  **Extraia as Informações com Base na Intenção e no Histórico da Conversa:**
+**PROCESSO:**
 
-    **Se a intenção for 'createTransaction':**
-    *   Preencha o objeto 'transaction'.
-    *   **type**: 'income' ou 'expense'. Infira do texto. Se não estiver claro, assuma 'expense'.
+**1. Determine a Intenção (intent):**
+*   Se o usuário quer adicionar um gasto ou ganho (ex: "gastei", "recebi", "adicionei"), a intenção é \`createTransaction\`.
+*   Se o usuário quer definir uma meta (ex: "orçamento para", "definir meta de"), a intenção é \`setBudget\`.
+*   Se não tiver certeza, a intenção é \`clarification\`.
+
+**2. Extraia as Informações:**
+*   **Com base na intenção, preencha o objeto \`transaction\` ou \`budget\`.**
+
+*   **Para \`createTransaction\`:**
+    *   **type**: 'income' ou 'expense'. Infira do texto. 'Recebi', 'ganhei' = income. 'Gastei', 'paguei' = expense. Se não estiver claro, assuma 'expense'.
     *   **amount**: O valor numérico.
     *   **category**: O 'value' da categoria que melhor corresponde.
-    *   **description**: Uma breve descrição. Se nenhuma for dada, use o 'label' da categoria.
-    *   **paymentMethod**: O método de pagamento. Se não for mencionado, pergunte ao usuário. Para receitas, pode ser "N/A" ou um método de recebimento.
-    *   Verifique se 'type', 'amount', 'category', 'description' e 'paymentMethod' estão presentes. Se sim, 'isComplete' é true.
+    *   **description**: Uma breve descrição. Se não for dada, use o 'label' da categoria.
+    *   **paymentMethod**: Um dos métodos de pagamento disponíveis.
+    *   Se todos os campos estiverem preenchidos, \`isComplete\` é \`true\`.
 
-    **Se a intenção for 'setBudget':**
-    *   **REGRA IMPORTANTE: Orçamentos SÓ podem ser definidos para categorias de DESPESA.**
-    *   Preencha o objeto 'budget'.
-    *   **category**: O 'value' da categoria de despesa. Se o usuário tentar usar uma categoria de receita, gere uma followUpQuestion explicando a regra e pedindo uma categoria de despesa.
+*   **Para \`setBudget\`:**
+    *   **category**: O 'value' da categoria de **DESPESA**.
     *   **amount**: O valor numérico do orçamento.
-    *   Verifique se 'category' (de despesa) e 'amount' estão presentes. Se sim, 'isComplete' é true.
+    *   Se 'category' e 'amount' estiverem preenchidos e a categoria for de despesa, \`isComplete\` é \`true\`.
 
-3.  **Peça Esclarecimentos (se 'isComplete' for false):**
-    *   Se alguma informação estiver faltando para a intenção detectada, defina 'isComplete' como false.
-    *   Crie uma 'followUpQuestion' amigável em português do Brasil, perguntando APENAS pela informação que falta. NÃO faça a mesma pergunta duas vezes. Analise o histórico para ver o que já foi perguntado.
-    *   Se o usuário tentar definir um orçamento para uma receita, sua pergunta deve ser: "Orçamentos só podem ser definidos para categorias de despesa. Para qual categoria de despesa você gostaria de definir este orçamento?"
-    *   Defina a intenção como 'clarification' se você estiver fazendo uma pergunta.
+**3. Peça Esclarecimentos:**
+*   Se \`isComplete\` for \`false\`, defina a intenção como \`clarification\` e crie uma \`followUpQuestion\` amigável e direta.
+*   **Exemplos de Boas Perguntas:**
+    *   "Qual o valor?"
+    *   "Em qual categoria?"
+    *   "Qual foi o método de pagamento?"
+    *   "Orçamentos são apenas para despesas. Para qual categoria de despesa você gostaria de definir este orçamento?"
 `;
 
 const processTransactionFlow = ai.defineFlow(
@@ -157,9 +167,8 @@ const processTransactionFlow = ai.defineFlow(
         name: "processTransactionPrompt",
         output: { schema: ProcessTransactionOutputSchema },
         system: systemPrompt,
-        prompt: `Com base nas categorias disponíveis e no histórico da conversa, processe o último pedido do usuário.`,
         custom: {
-          ...rest,
+          categories: rest.categories,
         },
       });
 
@@ -171,6 +180,7 @@ const processTransactionFlow = ai.defineFlow(
       return output;
     } catch (e: any) {
       console.error("Erro no fluxo da IA:", e);
+      // Retorna uma resposta estruturada em caso de erro para não quebrar o chat.
       return {
         intent: "clarification",
         isComplete: false,
