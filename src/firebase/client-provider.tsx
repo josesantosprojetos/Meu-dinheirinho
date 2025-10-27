@@ -9,10 +9,9 @@ interface FirebaseClientProviderProps {
 }
 
 export function FirebaseClientProvider({ children }: FirebaseClientProviderProps) {
-  const firebaseServices = useMemo(() => {
-    // Initialize Firebase on the client side, once per component mount.
-    return initializeFirebase();
-  }, []); // Empty dependency array ensures this runs only once on mount
+  // A inicialização agora acontece aqui, de forma síncrona, no lado do cliente.
+  // useMemo garante que isso aconteça apenas uma vez.
+  const firebaseServices = useMemo(() => initializeFirebase(), []); 
 
   return (
     <FirebaseProvider
