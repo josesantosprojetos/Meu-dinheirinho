@@ -37,7 +37,14 @@ export function AiChat({ categories, onAddTransaction }: AiChatProps) {
     setIsProcessing(true);
 
     try {
-      const result = await processTransactionAction({ text, categories });
+      // A IA só precisa de texto e tipos, não dos componentes do ícone.
+      const serializableCategories = categories.map(({ value, label, type }) => ({
+        value,
+        label,
+        type,
+      }));
+
+      const result = await processTransactionAction({ text, categories: serializableCategories });
 
       if (result.error) {
         throw new Error(result.error);
@@ -45,12 +52,13 @@ export function AiChat({ categories, onAddTransaction }: AiChatProps) {
 
       if (result.isComplete && result.transaction) {
          const { type, amount, category, description } = result.transaction;
-         if (type && amount && category && description) {
+         const categoryInfo = categories.find(c => c.value === category);
+         if (type && amount && category && description && categoryInfo) {
             const completeTransaction = { type, amount, category, description };
             onAddTransaction(completeTransaction);
             const botMessage: Message = {
                 sender: 'bot',
-                text: `Ok! Adicionei uma ${type === 'income' ? 'receita' : 'despesa'} de ${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(amount)} na categoria ${category}.`,
+                text: `Ok! Adicionei uma ${type === 'income' ? 'receita' : 'despesa'} de ${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(amount)} na categoria ${categoryInfo.label}.`,
             };
             setMessages((prev) => [...prev, botMessage]);
             toast({
@@ -58,7 +66,7 @@ export function AiChat({ categories, onAddTransaction }: AiChatProps) {
                 description: `${description} foi registrada com sucesso.`
             })
          } else {
-             throw new Error('A transação retornada pela IA estava incompleta.');
+             throw new Error('A transação retornada pela IA estava incompleta ou a categoria era inválida.');
          }
       } else if (result.followUpQuestion) {
         const botMessage: Message = { sender: 'bot', text: result.followUpQuestion };
