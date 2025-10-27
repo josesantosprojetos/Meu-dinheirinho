@@ -6,7 +6,6 @@ import {
   PenTool,
   ShoppingCart,
   Ticket,
-  Zap,
   Droplet,
   Lightbulb,
   Wifi,
@@ -67,13 +66,6 @@ export const categories: Category[] = [
     label: "Moradia",
     icon: Home,
     color: "hsl(var(--chart-5))",
-    type: "expense",
-  },
-  {
-    value: "utilities",
-    label: "Contas",
-    icon: Zap,
-    color: "hsl(var(--chart-1))",
     type: "expense",
   },
   {
