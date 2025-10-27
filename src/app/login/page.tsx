@@ -19,7 +19,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Logo } from '@/components/logo';
 import Link from 'next/link';
 import { useAuth } from '@/firebase';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { signInWithEmailAndPassword, AuthError } from 'firebase/auth';
 
 const formSchema = z.object({
   email: z.string().email('E-mail inválido'),
@@ -51,10 +51,28 @@ export default function LoginPage() {
       router.push('/');
     } catch (error: any) {
       console.error(error);
-      let description = 'Ocorreu um erro ao tentar fazer o login.';
-      if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
-        description = 'E-mail ou senha incorretos.';
+      let description = 'Ocorreu um erro ao tentar fazer o login. Verifique sua conexão e tente novamente.';
+      if (error instanceof Error) {
+        // Check for specific Firebase auth error codes
+        switch ((error as AuthError).code) {
+          case 'auth/user-not-found':
+          case 'auth/wrong-password':
+          case 'auth/invalid-credential':
+            description = 'E-mail ou senha incorretos.';
+            break;
+          case 'auth/invalid-email':
+            description = 'O formato do e-mail é inválido.';
+            break;
+          case 'auth/user-disabled':
+            description = 'Este usuário foi desabilitado.';
+            break;
+          default:
+            // Use the Firebase error message for other auth errors
+            description = error.message;
+            break;
+        }
       }
+      
       toast({
         variant: 'destructive',
         title: 'Falha no Login',

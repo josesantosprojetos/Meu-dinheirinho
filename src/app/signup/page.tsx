@@ -19,7 +19,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Logo } from '@/components/logo';
 import Link from 'next/link';
 import { useAuth } from '@/firebase';
-import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import { createUserWithEmailAndPassword, updateProfile, AuthError } from 'firebase/auth';
 
 const formSchema = z.object({
   firstName: z.string().min(1, 'O nome é obrigatório'),
@@ -61,10 +61,26 @@ export default function SignupPage() {
       router.push('/');
     } catch (error: any) {
       console.error(error);
-      let description = 'Ocorreu um erro ao criar sua conta.';
-      if (error.code === 'auth/email-already-in-use') {
-        description = 'Este e-mail já está em uso.';
+      let description = 'Ocorreu um erro ao criar sua conta. Tente novamente.';
+      if (error instanceof Error) {
+         // Check for specific Firebase auth error codes
+        switch ((error as AuthError).code) {
+          case 'auth/email-already-in-use':
+            description = 'Este e-mail já está em uso por outra conta.';
+            break;
+          case 'auth/invalid-email':
+            description = 'O formato do e-mail fornecido é inválido.';
+            break;
+          case 'auth/weak-password':
+            description = 'A senha é muito fraca. Tente uma senha mais forte.';
+            break;
+          default:
+            // Use the Firebase error message for other auth errors
+            description = error.message;
+            break;
+        }
       }
+      
       toast({
         variant: 'destructive',
         title: 'Falha no Cadastro',
