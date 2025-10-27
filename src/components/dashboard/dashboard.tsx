@@ -10,9 +10,10 @@ import { collection, query, where, orderBy, Timestamp } from "firebase/firestore
 import type { Transaction, TransactionFirestore, Budget } from "@/app/types";
 import { addTransaction, updateBudgets } from "@/app/services/firestore-service";
 import { Skeleton } from "../ui/skeleton";
-import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../ui/card";
 import { BarChart3, WandSparkles } from "lucide-react";
 import { AiChat } from "./ai-chat";
+import { RecentTransactions } from "./recent-transactions";
 
 interface DashboardProps {
   activeTab: string;
@@ -108,10 +109,11 @@ export function Dashboard({ activeTab, setActiveTab }: DashboardProps) {
   }
 
   return (
-    <Tabs value={activeTab} onValueChange={setActiveTab}>
+    <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
       <div className="flex items-center">
         <TabsList>
           <TabsTrigger value="dashboard">Painel</TabsTrigger>
+          <TabsTrigger value="transactions">Transações</TabsTrigger>
           <TabsTrigger value="budgets">Orçamentos</TabsTrigger>
           <TabsTrigger value="reports">Relatórios</TabsTrigger>
           <TabsTrigger value="ai">
@@ -126,6 +128,13 @@ export function Dashboard({ activeTab, setActiveTab }: DashboardProps) {
           budgets={budgets}
           categories={categories}
           onAddTransaction={handleAddTransaction}
+        />
+      </TabsContent>
+      <TabsContent value="transactions">
+        <RecentTransactions
+            transactions={transactions}
+            categories={categories}
+            onAddTransaction={handleAddTransaction}
         />
       </TabsContent>
       <TabsContent value="budgets">
@@ -150,11 +159,14 @@ export function Dashboard({ activeTab, setActiveTab }: DashboardProps) {
                     <BarChart3 className="h-5 w-5 text-primary" />
                     Relatórios
                 </CardTitle>
+                <CardDescription>
+                  Visualize suas finanças com gráficos e análises detalhadas.
+                </CardDescription>
             </CardHeader>
             <CardContent>
                 <div className="text-center py-12">
-                    <p className="text-muted-foreground">A funcionalidade de relatórios está em desenvolvimento.</p>
-                    <p className="text-sm text-muted-foreground/80">Volte em breve para ver gráficos e análises avançadas de suas finanças!</p>
+                    <p className="text-muted-foreground">Funcionalidade em desenvolvimento.</p>
+                    <p className="text-sm text-muted-foreground/80">Volte em breve para ver insights sobre suas finanças!</p>
                 </div>
             </CardContent>
          </Card>

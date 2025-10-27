@@ -55,11 +55,7 @@ export function DashboardLayout({ children, activeTab, setActiveTab }: Dashboard
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, tab: string) => {
     e.preventDefault();
-    if (tab === "transactions") {
-      setActiveTab("dashboard");
-    } else {
-      setActiveTab(tab);
-    }
+    setActiveTab(tab);
   };
 
   const userAvatarUrl = user?.photoURL || `https://ui-avatars.com/api/?name=${user?.displayName || 'User'}&background=random`;
@@ -80,7 +76,7 @@ export function DashboardLayout({ children, activeTab, setActiveTab }: Dashboard
                   onClick={(e) => handleNavClick(e, item.tab)}
                   className={cn(
                     "flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary",
-                    (activeTab === item.tab || (activeTab === 'dashboard' && item.tab === 'transactions')) && "bg-muted text-primary"
+                    activeTab === item.tab && "bg-muted text-primary"
                   )}
                 >
                   <item.icon className="h-4 w-4" />
@@ -116,7 +112,7 @@ export function DashboardLayout({ children, activeTab, setActiveTab }: Dashboard
                     onClick={(e) => handleNavClick(e, item.tab)}
                     className={cn(
                       "flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary",
-                       (activeTab === item.tab || (activeTab === 'dashboard' && item.tab === 'transactions')) && "bg-muted text-primary"
+                       activeTab === item.tab && "bg-muted text-primary"
                     )}
                   >
                     <item.icon className="h-5 w-5" />
