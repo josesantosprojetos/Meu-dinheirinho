@@ -41,8 +41,8 @@ export function BudgetView({
     );
     onUpdateBudgets(newBudgets);
     toast({
-        title: "Budgets Updated",
-        description: "Your new budget goals have been saved.",
+        title: "Orçamentos Atualizados",
+        description: "Suas novas metas de orçamento foram salvas.",
     });
   };
 
@@ -51,12 +51,12 @@ export function BudgetView({
       <CardHeader>
         <div className="flex justify-between items-start">
           <div>
-            <CardTitle>Set Your Budgets</CardTitle>
+            <CardTitle>Defina Seus Orçamentos</CardTitle>
             <CardDescription>
-              Define your monthly spending goals for each category.
+              Defina suas metas de gastos mensais para cada categoria.
             </CardDescription>
           </div>
-          <Button onClick={handleSaveChanges}>Save Changes</Button>
+          <Button onClick={handleSaveChanges}>Salvar Alterações</Button>
         </div>
       </CardHeader>
       <CardContent>
@@ -70,7 +70,7 @@ export function BudgetView({
                 <span className="font-medium">{category.label}</span>
               </div>
               <div className="relative w-32">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">R$</span>
                 <Input
                   type="number"
                   placeholder="0"
@@ -78,7 +78,7 @@ export function BudgetView({
                   onChange={(e) =>
                     handleBudgetChange(category.value, e.target.value)
                   }
-                  className="pl-6"
+                  className="pl-8"
                 />
               </div>
             </div>

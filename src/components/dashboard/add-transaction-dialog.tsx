@@ -36,9 +36,9 @@ import { useToast } from "@/hooks/use-toast";
 
 const formSchema = z.object({
   type: z.enum(["income", "expense"]),
-  amount: z.coerce.number().positive("Amount must be positive"),
-  category: z.string().min(1, "Category is required"),
-  description: z.string().min(1, "Description is required"),
+  amount: z.coerce.number().positive("O valor deve ser positivo"),
+  category: z.string().min(1, "A categoria é obrigatória"),
+  description: z.string().min(1, "A descrição é obrigatória"),
 });
 
 interface AddTransactionDialogProps {
@@ -72,9 +72,10 @@ export function AddTransactionDialog({
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     onAddTransaction(values);
+    const formattedAmount = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(values.amount);
     toast({
-        title: "Transaction Added",
-        description: `Your ${values.type} of $${values.amount} has been recorded.`,
+        title: "Transação Adicionada",
+        description: `Sua ${values.type === 'income' ? 'receita' : 'despesa'} de ${formattedAmount} foi registrada.`,
     });
     setOpen(false);
     form.reset();
@@ -86,9 +87,9 @@ export function AddTransactionDialog({
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Add Transaction</DialogTitle>
+          <DialogTitle>Adicionar Transação</DialogTitle>
           <DialogDescription>
-            Add a new income or expense to your records.
+            Adicione uma nova receita ou despesa aos seus registros.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -98,7 +99,7 @@ export function AddTransactionDialog({
               name="type"
               render={({ field }) => (
                 <FormItem className="space-y-3">
-                  <FormLabel>Transaction Type</FormLabel>
+                  <FormLabel>Tipo de Transação</FormLabel>
                   <FormControl>
                     <RadioGroup
                       onValueChange={(value: "income" | "expense") => {
@@ -113,13 +114,13 @@ export function AddTransactionDialog({
                         <FormControl>
                           <RadioGroupItem value="expense" />
                         </FormControl>
-                        <FormLabel className="font-normal">Expense</FormLabel>
+                        <FormLabel className="font-normal">Despesa</FormLabel>
                       </FormItem>
                       <FormItem className="flex items-center space-x-2 space-y-0">
                         <FormControl>
                           <RadioGroupItem value="income" />
                         </FormControl>
-                        <FormLabel className="font-normal">Income</FormLabel>
+                        <FormLabel className="font-normal">Receita</FormLabel>
                       </FormItem>
                     </RadioGroup>
                   </FormControl>
@@ -132,9 +133,9 @@ export function AddTransactionDialog({
               name="amount"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Amount</FormLabel>
+                  <FormLabel>Valor</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="0.00" {...field} />
+                    <Input type="number" placeholder="0,00" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -145,7 +146,7 @@ export function AddTransactionDialog({
               name="category"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Category</FormLabel>
+                  <FormLabel>Categoria</FormLabel>
                   <Select
                     onValueChange={field.onChange}
                     defaultValue={field.value}
@@ -153,7 +154,7 @@ export function AddTransactionDialog({
                   >
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select a category" />
+                        <SelectValue placeholder="Selecione uma categoria" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -173,16 +174,16 @@ export function AddTransactionDialog({
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description</FormLabel>
+                  <FormLabel>Descrição</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g. Groceries" {...field} />
+                    <Input placeholder="ex: Compras do mês" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
             <DialogFooter>
-              <Button type="submit">Add Transaction</Button>
+              <Button type="submit">Adicionar Transação</Button>
             </DialogFooter>
           </form>
         </Form>
