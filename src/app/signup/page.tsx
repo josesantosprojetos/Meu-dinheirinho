@@ -46,13 +46,20 @@ export default function SignupPage() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
+     if (!auth) {
+        toast({
+            variant: "destructive",
+            title: "Falha na Autenticação",
+            description: "O serviço de autenticação não está disponível. Tente novamente mais tarde.",
+        });
+        setLoading(false);
+        return;
+    }
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
       await updateProfile(userCredential.user, {
         displayName: `${values.firstName} ${values.lastName}`,
       });
-      
-      // We are not creating the user document here, this should be handled by a backend function or rule.
       
       toast({
         title: 'Conta criada com sucesso!',
@@ -62,9 +69,9 @@ export default function SignupPage() {
     } catch (error: any) {
       console.error(error);
       let description = 'Ocorreu um erro ao criar sua conta. Tente novamente.';
-      if (error instanceof Error) {
-         // Check for specific Firebase auth error codes
-        switch ((error as AuthError).code) {
+      
+      if (error.code) {
+        switch (error.code) {
           case 'auth/email-already-in-use':
             description = 'Este e-mail já está em uso por outra conta.';
             break;
@@ -72,11 +79,13 @@ export default function SignupPage() {
             description = 'O formato do e-mail fornecido é inválido.';
             break;
           case 'auth/weak-password':
-            description = 'A senha é muito fraca. Tente uma senha mais forte.';
+            description = 'A senha é muito fraca. Tente uma com pelo menos 6 caracteres.';
+            break;
+           case 'auth/network-request-failed':
+            description = 'Falha de conexão. Verifique sua internet e tente novamente.';
             break;
           default:
-            // Use the Firebase error message for other auth errors
-            description = error.message;
+            description = "Ocorreu um erro desconhecido durante o cadastro."
             break;
         }
       }

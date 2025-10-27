@@ -42,6 +42,15 @@ export default function LoginPage() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
+    if (!auth) {
+        toast({
+            variant: "destructive",
+            title: "Falha na Autenticação",
+            description: "O serviço de autenticação não está disponível. Tente novamente mais tarde.",
+        });
+        setLoading(false);
+        return;
+    }
     try {
       await signInWithEmailAndPassword(auth, values.email, values.password);
       toast({
@@ -52,9 +61,10 @@ export default function LoginPage() {
     } catch (error: any) {
       console.error(error);
       let description = 'Ocorreu um erro ao tentar fazer o login. Verifique sua conexão e tente novamente.';
-      if (error instanceof Error) {
-        // Check for specific Firebase auth error codes
-        switch ((error as AuthError).code) {
+      
+      // Handle Firebase Auth errors
+      if (error.code) {
+        switch (error.code) {
           case 'auth/user-not-found':
           case 'auth/wrong-password':
           case 'auth/invalid-credential':
@@ -66,9 +76,14 @@ export default function LoginPage() {
           case 'auth/user-disabled':
             description = 'Este usuário foi desabilitado.';
             break;
+          case 'auth/too-many-requests':
+            description = 'Acesso bloqueado temporariamente devido a muitas tentativas. Tente novamente mais tarde.';
+            break;
+          case 'auth/network-request-failed':
+            description = 'Falha de conexão. Verifique sua internet e tente novamente.';
+            break;
           default:
-            // Use the Firebase error message for other auth errors
-            description = error.message;
+            description = "Ocorreu um erro desconhecido durante o login."
             break;
         }
       }
