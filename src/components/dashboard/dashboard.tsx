@@ -136,7 +136,11 @@ export function Dashboard({ activeTab, setActiveTab }: DashboardProps) {
         />
       </TabsContent>
        <TabsContent value="ai">
-          <AiChat categories={categories} onAddTransaction={handleAddTransaction} />
+          <AiChat 
+            categories={categories} 
+            onAddTransaction={handleAddTransaction}
+            onUpdateBudgets={handleUpdateBudgets}
+          />
         </TabsContent>
       <TabsContent value="reports">
          <Card>

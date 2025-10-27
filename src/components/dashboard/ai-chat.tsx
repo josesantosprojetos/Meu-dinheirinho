@@ -11,14 +11,18 @@ import {
   CardDescription,
 } from "@/components/ui/card";
 import { WandSparkles, Bot, User, CornerDownLeft } from "lucide-react";
-import { processTransactionAction } from "@/app/actions";
+import { processTransactionAction, updateBudgetsAction } from "@/app/actions";
 import { useToast } from "@/hooks/use-toast";
-import type { Category, Transaction } from "@/app/types";
+import type { Category, Transaction, Budget } from "@/app/types";
+import { useUser } from "@/firebase";
 
 interface AiChatProps {
   categories: Category[];
   onAddTransaction: (
     transaction: Omit<Transaction, "id" | "date" | "userId">
+  ) => void;
+  onUpdateBudgets: (
+    budgets: Omit<Budget, "id" | "userId" | "month" | "year">[]
   ) => void;
 }
 
@@ -27,11 +31,16 @@ interface Message {
   text: string;
 }
 
-export function AiChat({ categories, onAddTransaction }: AiChatProps) {
+export function AiChat({
+  categories,
+  onAddTransaction,
+  onUpdateBudgets,
+}: AiChatProps) {
+  const { user } = useUser();
   const [messages, setMessages] = useState<Message[]>([
     {
       sender: "bot",
-      text: 'Olá! Como posso ajudar a registrar suas finanças hoje? Tente dizer "Adicionar despesa de R$50 em supermercado".',
+      text: 'Olá! Posso registrar uma transação ou definir um orçamento. Tente dizer "Adicionar despesa de R$50 em supermercado" ou "Definir orçamento de R$500 para lazer".',
     },
   ]);
   const [inputValue, setInputValue] = useState("");
@@ -39,81 +48,113 @@ export function AiChat({ categories, onAddTransaction }: AiChatProps) {
   const { toast } = useToast();
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
-  const handleSendMessage = useCallback(async (text: string, currentMessages: Message[]) => {
-    if (!text.trim() || isProcessing) return;
+  const handleSendMessage = useCallback(
+    async (text: string, currentMessages: Message[]) => {
+      if (!text.trim() || isProcessing || !user) return;
 
-    const userMessage: Message = { sender: "user", text };
-    const newMessages = [...currentMessages, userMessage];
-    setMessages(newMessages);
-    setInputValue("");
-    setIsProcessing(true);
+      const userMessage: Message = { sender: "user", text };
+      const newMessages = [...currentMessages, userMessage];
+      setMessages(newMessages);
+      setInputValue("");
+      setIsProcessing(true);
 
-    try {
-      const serializableCategories = categories.map(({ value, label, type }) => ({
-        value,
-        label,
-        type,
-      }));
+      try {
+        const serializableCategories = categories.map(
+          ({ value, label, type }) => ({
+            value,
+            label,
+            type,
+          })
+        );
 
-      const result = await processTransactionAction({
-        history: newMessages,
-        categories: serializableCategories,
-      });
+        const result = await processTransactionAction({
+          history: newMessages,
+          categories: serializableCategories,
+        });
 
-      if (result.error) {
-        throw new Error(result.error);
-      }
-      
-      const botResponses: Message[] = [];
+        if (result.error) {
+          throw new Error(result.error);
+        }
 
-      if (result.isComplete && result.transaction) {
-        const { type, amount, category, description } = result.transaction;
-        const categoryInfo = categories.find((c) => c.value === category);
-        if (type && amount && category && description && categoryInfo) {
-          const completeTransaction = { type, amount, category, description };
-          onAddTransaction(completeTransaction);
+        const botResponses: Message[] = [];
+
+        if (result.isComplete) {
+          if (result.intent === "createTransaction" && result.transaction) {
+            const { type, amount, category, description } = result.transaction;
+            const categoryInfo = categories.find((c) => c.value === category);
+            if (type && amount && category && description && categoryInfo) {
+              const completeTransaction = { type, amount, category, description };
+              onAddTransaction(completeTransaction);
+              botResponses.push({
+                sender: "bot",
+                text: `Ok! Adicionei uma ${
+                  type === "income" ? "receita" : "despesa"
+                } de ${new Intl.NumberFormat("pt-BR", {
+                  style: "currency",
+                  currency: "BRL",
+                }).format(amount)} na categoria ${categoryInfo.label}.`,
+              });
+              toast({
+                title: "Transação Adicionada com IA",
+                description: `${description} foi registrada com sucesso.`,
+              });
+            } else {
+              throw new Error("A transação retornada pela IA estava incompleta.");
+            }
+          } else if (result.intent === "setBudget" && result.budget) {
+            const { category, amount } = result.budget;
+            const categoryInfo = categories.find((c) => c.value === category);
+            if (category && amount && categoryInfo) {
+                // We call the server action directly here
+                const updateResult = await updateBudgetsAction(user.uid, [{ category, amount }]);
+                if (updateResult.error) {
+                    throw new Error(updateResult.error);
+                }
+
+              botResponses.push({
+                sender: "bot",
+                text: `Entendido! Defini o orçamento para ${
+                  categoryInfo.label
+                } em ${new Intl.NumberFormat("pt-BR", {
+                  style: "currency",
+                  currency: "BRL",
+                }).format(amount)}.`,
+              });
+              toast({
+                title: "Orçamento Definido com IA",
+                description: `O orçamento para ${categoryInfo.label} foi salvo.`,
+              });
+            } else {
+              throw new Error("O orçamento retornado pela IA estava incompleto.");
+            }
+          }
+        } else if (result.followUpQuestion) {
+          botResponses.push({ sender: "bot", text: result.followUpQuestion });
+        } else {
           botResponses.push({
             sender: "bot",
-            text: `Ok! Adicionei uma ${
-              type === "income" ? "receita" : "despesa"
-            } de ${new Intl.NumberFormat("pt-BR", {
-              style: "currency",
-              currency: "BRL",
-            }).format(amount)} na categoria ${categoryInfo.label}.`,
+            text: `Não entendi. Você pode tentar de novo? Por exemplo: "Gastei R$ 50 no mercado".`,
           });
-          toast({
-            title: "Transação Adicionada com IA",
-            description: `${description} foi registrada com sucesso.`,
-          });
-        } else {
-          throw new Error(
-            "A transação retornada pela IA estava incompleta ou a categoria era inválida."
-          );
         }
-      } else if (result.followUpQuestion) {
-        botResponses.push({ sender: "bot", text: result.followUpQuestion });
-      } else {
-         botResponses.push({
+
+        setMessages((prev) => [...prev, ...botResponses]);
+      } catch (error) {
+        console.error(error);
+        const errorMessage =
+          error instanceof Error
+            ? error.message
+            : "Ocorreu um erro desconhecido.";
+        const botMessage: Message = {
           sender: "bot",
-          text: `Não entendi. Você pode tentar de novo? Por exemplo: "Gastei R$ 50 no mercado".`,
-        });
+          text: `Desculpe, não consegui processar sua solicitação. ${errorMessage}`,
+        };
+        setMessages((prev) => [...prev, botMessage]);
+      } finally {
+        setIsProcessing(false);
       }
-
-      setMessages((prev) => [...prev, ...botResponses]);
-
-    } catch (error) {
-      console.error(error);
-      const errorMessage =
-        error instanceof Error ? error.message : "Ocorreu um erro desconhecido.";
-      const botMessage: Message = {
-        sender: "bot",
-        text: `Desculpe, não consegui processar sua solicitação. ${errorMessage}`,
-      };
-      setMessages((prev) => [...prev, botMessage]);
-    } finally {
-      setIsProcessing(false);
-    }
-  }, [categories, isProcessing, onAddTransaction, toast]);
+    },
+    [categories, isProcessing, onAddTransaction, onUpdateBudgets, toast, user]
+  );
 
   useEffect(() => {
     if (scrollAreaRef.current) {
@@ -129,7 +170,7 @@ export function AiChat({ categories, onAddTransaction }: AiChatProps) {
           Adicionar com IA
         </CardTitle>
         <CardDescription>
-          Use linguagem natural para adicionar receitas e despesas.
+          Use linguagem natural para adicionar transações ou definir orçamentos.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex-1 flex flex-col gap-4 overflow-hidden">
@@ -185,7 +226,7 @@ export function AiChat({ categories, onAddTransaction }: AiChatProps) {
                 handleSendMessage(inputValue, messages);
               }
             }}
-            placeholder="Ex: Adicionar 20 reais de almoço"
+            placeholder="Ex: Definir orçamento de R$500 para lazer"
             className="pr-12"
             disabled={isProcessing}
           />

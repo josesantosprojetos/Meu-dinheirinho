@@ -1,8 +1,8 @@
 "use server";
 /**
- * @fileOverview An AI flow to process natural language into a structured transaction.
+ * @fileOverview An AI flow to process natural language into a structured transaction or budget.
  *
- * - processTransaction - A function that handles the transaction parsing.
+ * - processTransaction - A function that handles the transaction/budget parsing.
  * - ProcessTransactionInput - The input type for the processTransaction function.
  * - ProcessTransactionOutput - The return type for the processTransaction function.
  */
@@ -38,15 +38,24 @@ const TransactionSchema = z.object({
   description: z.string().describe("The description of the transaction."),
 });
 
+const BudgetSchema = z.object({
+    category: z.string().describe("The category for the budget. Must be one of the provided category values."),
+    amount: z.number().describe("The budget amount."),
+});
+
 const ProcessTransactionOutputSchema = z.object({
+  intent: z
+    .enum(["createTransaction", "setBudget", "clarification"])
+    .describe(
+      "The user's intent. 'clarification' means more information is needed."
+    ),
+  transaction: TransactionSchema.partial().optional(),
+  budget: BudgetSchema.partial().optional(),
   isComplete: z
     .boolean()
     .describe(
-      "Whether the transaction has all the necessary information to be saved."
+      "Whether all necessary information for the intent has been gathered."
     ),
-  transaction: TransactionSchema.partial().describe(
-    "The transaction data, which may be partial if isComplete is false."
-  ),
   followUpQuestion: z
     .string()
     .optional()
@@ -68,34 +77,51 @@ const prompt = ai.definePrompt({
   name: "processTransactionPrompt",
   input: { schema: ProcessTransactionInputSchema },
   output: { schema: ProcessTransactionOutputSchema },
-  prompt: `Você é um assistente financeiro inteligente para o aplicativo "Meu Dinheirinho". Sua tarefa é processar uma conversa para criar uma transação financeira.
+  prompt: `Você é um assistente financeiro inteligente para o aplicativo "Meu Dinheirinho". Sua tarefa é processar uma conversa para criar uma transação financeira ou definir um orçamento.
 
 Analise o histórico da conversa:
 {{#each history}}
 - {{sender}}: {{text}}
 {{/each}}
 
-Categorias disponíveis:
+Categorias disponíveis para despesas (orçamentos só podem ser de despesa):
 {{#each categories}}
-- {{label}} (value: {{value}}, type: {{type}})
+{{#if (eq type "expense")}}
+- {{label}} (value: {{value}})
+{{/if}}
 {{/each}}
 
-Seu objetivo é preencher o objeto 'transaction' analisando o histórico completo.
+Seu objetivo é primeiro determinar a intenção do usuário e depois preencher o objeto correspondente.
 
-1.  **Analise o Histórico:** Leia toda a conversa para extrair as seguintes informações:
+1.  **Determine a Intenção (intent):**
+    *   Se o usuário quer adicionar uma despesa ou receita (ex: "gastei", "adicionei", "recebi"), a intenção é 'createTransaction'.
+    *   Se o usuário quer definir ou atualizar um orçamento (ex: "orçamento de", "definir meta para"), a intenção é 'setBudget'.
+    *   Se não estiver claro, a intenção é 'clarification'.
+
+2.  **Extraia as Informações com Base na Intenção:**
+
+    **Se a intenção for 'createTransaction':**
+    *   Preencha o objeto 'transaction'.
     *   **type**: 'income' ou 'expense'. Infira do texto. Se não estiver claro, assuma 'expense'.
-    *   **amount**: O valor numérico da transação.
-    *   **category**: O 'value' da categoria que melhor corresponde à descrição do usuário. DEVE ser um dos 'values' da lista de categorias.
-    *   **description**: Uma breve descrição da transação. Se nenhuma descrição específica for dada (ex: "almoço"), use o 'label' da categoria correspondente (ex: "Refeição").
+    *   **amount**: O valor numérico.
+    *   **category**: O 'value' da categoria que melhor corresponde.
+    *   **description**: Uma breve descrição. Se nenhuma for dada, use o 'label' da categoria.
+    *   Verifique se 'type', 'amount', 'category', e 'description' estão presentes. Se sim, 'isComplete' é true.
 
-2.  **Verifique a Completude:**
-    *   Se você conseguiu extrair todas as informações necessárias (type, amount, category, description) do histórico, defina 'isComplete' como true.
-    *   Se alguma informação estiver faltando, defina 'isComplete' como false e crie uma 'followUpQuestion' amigável e clara em português do Brasil, perguntando APENAS pela informação que está faltando. NÃO faça a mesma pergunta duas vezes.
+    **Se a intenção for 'setBudget':**
+    *   Preencha o objeto 'budget'.
+    *   **category**: O 'value' da categoria de despesa.
+    *   **amount**: O valor numérico do orçamento.
+    *   Verifique se 'category' e 'amount' estão presentes. Se sim, 'isComplete' é true.
 
-Exemplos de perguntas de acompanhamento:
-- Se a categoria estiver faltando: "Em qual categoria você gostaria de adicionar esta despesa?"
-- Se o valor estiver faltando: "Qual foi o valor?"
-- Se a descrição não estiver clara: "Você poderia dar uma descrição para esta transação?"
+3.  **Peça Esclarecimentos (se 'isComplete' for false):**
+    *   Se alguma informação estiver faltando para a intenção detectada, defina 'isComplete' como false.
+    *   Crie uma 'followUpQuestion' amigável em português do Brasil, perguntando APENAS pela informação que falta. NÃO faça a mesma pergunta duas vezes.
+    *   Defina a intenção como 'clarification' se você estiver fazendo uma pergunta.
+
+Exemplos de perguntas:
+- Se a categoria estiver faltando para um orçamento: "Para qual categoria você gostaria de definir este orçamento?"
+- Se o valor estiver faltando para uma transação: "Qual foi o valor?"
 `,
 });
 
