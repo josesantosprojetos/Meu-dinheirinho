@@ -16,6 +16,7 @@ import {
   PawPrint,
   ShoppingBag,
   Sparkles,
+  Ellipsis,
 } from "lucide-react";
 import type { Category } from "./types";
 
@@ -146,6 +147,13 @@ export const categories: Category[] = [
     label: "Diarista",
     icon: Sparkles,
     color: "hsl(var(--chart-5))",
+    type: "expense",
+  },
+  {
+    value: "others",
+    label: "Outros",
+    icon: Ellipsis,
+    color: "hsl(var(--chart-1))",
     type: "expense",
   },
 ];
