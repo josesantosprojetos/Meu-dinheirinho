@@ -10,9 +10,8 @@ import { collection, query, where, orderBy, Timestamp } from "firebase/firestore
 import type { Transaction, TransactionFirestore, Budget } from "@/app/types";
 import { addTransaction, updateBudgets, updateTransaction, deleteTransaction } from "@/app/services/firestore-service";
 import { Skeleton } from "../ui/skeleton";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../ui/card";
-import { BarChart3 } from "lucide-react";
 import { RecentTransactions } from "./recent-transactions";
+import { HistoricalReportView } from "./historical-report-view";
 
 interface DashboardProps {
   activeTab: string;
@@ -24,15 +23,14 @@ type TransactionInput = Omit<Transaction, "id" | "date" | "userId" | 'status'>;
 export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
   const { user } = useUser();
   const firestore = useFirestore();
-  const [currentMonth] = useState(new Date().getMonth());
-  const [currentYear] = useState(new Date().getFullYear());
+  const [currentMonth, setCurrentMonth] = useState(new Date().getMonth());
+  const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
 
   const [localTransactions, setLocalTransactions] = useState<Transaction[]>([]);
   const [localBudgets, setLocalBudgets] = useState<Budget[]>([]);
 
 
-  // We will keep fetching from firestore to populate initial data if any.
-  // But all new transactions will be handled locally while firebase is down.
+  // Query for current month transactions
   const transactionsQuery = useMemo(() => {
     if (!user || !firestore) return null;
     const startOfMonth = new Date(currentYear, currentMonth, 1);
@@ -45,14 +43,7 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
     );
   }, [firestore, user, currentMonth, currentYear]);
 
-  const allTransactionsQuery = useMemo(() => {
-    if (!user || !firestore) return null;
-    return query(
-      collection(firestore, `users/${user.uid}/transactions`),
-      orderBy("date", "desc")
-    );
-  }, [firestore, user]);
-
+  // Budgets query for the current month
   const budgetsQuery = useMemo(() => {
     if (!user || !firestore) return null;
     return query(
@@ -66,17 +57,13 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
     data: transactionsData,
     isLoading: transactionsLoading,
   } = useCollection<TransactionFirestore>(transactionsQuery);
-
-  const {
-    data: allTransactionsData,
-    isLoading: allTransactionsLoading,
-  } = useCollection<TransactionFirestore>(allTransactionsQuery);
-
+  
   const {
     data: budgetsData,
     isLoading: budgetsLoading,
   } = useCollection<Budget>(budgetsQuery);
 
+  // Set local state from Firestore data
   useEffect(() => {
     const firestoreTransactions: Transaction[] = (transactionsData || []).map(t => ({
       ...t,
@@ -94,27 +81,23 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
     transaction: TransactionInput,
     id?: string,
   ) => {
-    // --- Local State Update ---
     if (id) {
-      // Edit existing transaction in local state
       setLocalTransactions(prev => prev.map(t =>
         t.id === id
-          ? { ...t, ...transaction, date: t.date } // Keep original date on edit
+          ? { ...t, ...transaction, date: t.date } 
           : t
       ));
     } else {
-      // Add new transaction to local state
       const newTransaction: Transaction = {
-        id: `local-${Date.now()}`, // temp local ID
+        id: `local-${Date.now()}`,
         userId: user?.uid || 'local-user',
         status: 'active',
-        date: new Date(), // Use current date for new local transactions
+        date: new Date(), 
         ...transaction,
       };
       setLocalTransactions(prev => [newTransaction, ...prev]);
     }
 
-    // --- Firestore Update (will fail silently if offline, but is ready for when it's back) ---
     if (!user || !firestore) return;
     if (id) {
         updateTransaction(firestore, user.uid, id, transaction);
@@ -124,48 +107,36 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
   };
 
   const handleDeleteTransaction = (id: string) => {
-    // --- Local State Update ---
     setLocalTransactions(prev => prev.map(t =>
       t.id === id ? { ...t, status: 'deleted' } : t
     ));
 
-    // --- Firestore Update ---
     if (!user || !firestore) return;
     deleteTransaction(firestore, user.uid, id);
   };
 
 
   const handleUpdateBudgets = (newBudgets: Omit<Budget, 'id' | 'userId' | 'month' | 'year'>[]) => {
-     // --- Local State Update ---
     const month = new Date().getMonth() + 1;
     const year = new Date().getFullYear();
 
     const updatedLocalBudgets = newBudgets.map(b => ({
         ...b,
-        id: `local-${b.category}-${month}-${year}`, // create a stable local id
+        id: `local-${b.category}-${month}-${year}`,
         userId: user?.uid || 'local-user',
         month,
         year,
     }));
     
-    // This is a simple merge. A more complex logic could merge based on category.
     setLocalBudgets(updatedLocalBudgets);
     
-    // --- Firestore Update (will fail silently if offline, but is ready for when it's back) ---
     if (!user || !firestore) return;
     updateBudgets(firestore, user.uid, newBudgets);
   };
   
-  // Use a combined list for all transactions, prefer local ones if they exist
-  const allTransactionsForReport = (allTransactionsData || []).map(t => ({
-    ...t,
-    id: t.id,
-    date: t.date ? (t.date as Timestamp).toDate() : new Date(),
-  }));
-
   const activeTransactions = localTransactions.filter(t => t.status === 'active');
   
-  if (transactionsLoading || budgetsLoading || allTransactionsLoading) {
+  if (transactionsLoading || budgetsLoading) {
       return (
         <div className="space-y-8">
             <div className="flex items-center">
@@ -229,26 +200,7 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
         />
       </TabsContent>
       <TabsContent value="reports">
-         <Card>
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                    <BarChart3 className="h-5 w-5 text-primary" />
-                    Histórico Completo
-                </CardTitle>
-                <CardDescription>
-                  Visualize todo o seu histórico de transações, incluindo as ativas e as excluídas.
-                </CardDescription>
-            </CardHeader>
-            <CardContent>
-                <RecentTransactions
-                    transactions={allTransactionsForReport}
-                    categories={categories}
-                    onSaveTransaction={() => {}} // Not editable from here
-                    onDeleteTransaction={() => {}} // Not deletable from here
-                    showAll={true}
-                />
-            </CardContent>
-         </Card>
+         <HistoricalReportView categories={categories} />
       </TabsContent>
     </Tabs>
   );
