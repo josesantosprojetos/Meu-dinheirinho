@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { categories } from "@/app/data";
 import { MainDashboard } from "./main-dashboard";
 import { BudgetView } from "./budget-view";
-import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { useUser, useFirestore, useCollection } from "@/firebase";
 import { collection, query, where, orderBy, Timestamp } from "firebase/firestore";
 import type { Transaction, TransactionFirestore, Budget } from "@/app/types";
 import { addTransaction, updateBudgets, updateTransaction, deleteTransaction } from "@/app/services/firestore-service";
@@ -33,8 +33,8 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
 
   // We will keep fetching from firestore to populate initial data if any.
   // But all new transactions will be handled locally while firebase is down.
-  const transactionsQuery = useMemoFirebase(() => {
-    if (!user) return null;
+  const transactionsQuery = useMemo(() => {
+    if (!user || !firestore) return null;
     const startOfMonth = new Date(currentYear, currentMonth, 1);
     const endOfMonth = new Date(currentYear, currentMonth + 1, 0, 23, 59, 59);
     return query(
@@ -45,16 +45,16 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
     );
   }, [firestore, user, currentMonth, currentYear]);
 
-  const allTransactionsQuery = useMemoFirebase(() => {
-    if (!user) return null;
+  const allTransactionsQuery = useMemo(() => {
+    if (!user || !firestore) return null;
     return query(
       collection(firestore, `users/${user.uid}/transactions`),
       orderBy("date", "desc")
     );
   }, [firestore, user]);
 
-  const budgetsQuery = useMemoFirebase(() => {
-    if (!user) return null;
+  const budgetsQuery = useMemo(() => {
+    if (!user || !firestore) return null;
     return query(
       collection(firestore, `users/${user.uid}/budgets`),
       where("month", "==", currentMonth + 1),
@@ -253,5 +253,3 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
     </Tabs>
   );
 }
-
-    
