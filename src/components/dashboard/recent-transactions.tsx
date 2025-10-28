@@ -161,7 +161,10 @@ export function RecentTransactions({
                         </TableCell>
                       )}
                       <TableCell className="hidden md:table-cell">
-                        {new Date(transaction.date).toLocaleDateString("pt-BR")}
+                        {new Date(transaction.date).toLocaleString("pt-BR", {
+                          dateStyle: "short",
+                          timeStyle: "short",
+                        })}
                       </TableCell>
                       <TableCell
                         className={`text-right font-medium ${
