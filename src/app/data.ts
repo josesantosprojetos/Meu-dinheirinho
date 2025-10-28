@@ -100,6 +100,13 @@ export const categories: Category[] = [
     type: "expense",
   },
   {
+    value: "telephony",
+    label: "Telefonia",
+    icon: Smartphone,
+    color: "hsl(var(--chart-1))",
+    type: "expense",
+  },
+  {
     value: "loans",
     label: "Empréstimos",
     icon: Landmark,
