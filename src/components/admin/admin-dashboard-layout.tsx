@@ -7,6 +7,7 @@ import {
   Home,
   LogOut,
   Menu,
+  Paintbrush,
   Settings,
   Users,
 } from 'lucide-react';
@@ -18,6 +19,9 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
@@ -149,7 +153,15 @@ export function AdminDashboardLayout({ children }: AdminDashboardLayoutProps) {
                 <span>Voltar ao App</span>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <ThemeToggle />
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger>
+                  <Paintbrush className="mr-2 h-4 w-4" />
+                  <span>Tema</span>
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent>
+                  <ThemeToggle />
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleLogout}>
                 <LogOut className="mr-2 h-4 w-4" />

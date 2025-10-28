@@ -7,6 +7,7 @@ import {
   Home,
   LogOut,
   Menu,
+  Paintbrush,
   Settings,
   Target,
   Wallet,
@@ -19,6 +20,9 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -161,7 +165,15 @@ export function DashboardLayout({ children, activeTab, onTabChange }: DashboardL
                 <span>Configurações</span>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <ThemeToggle />
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger>
+                  <Paintbrush className="mr-2 h-4 w-4" />
+                  <span>Tema</span>
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent>
+                  <ThemeToggle />
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleLogout}>
                 <LogOut className="mr-2 h-4 w-4" />
