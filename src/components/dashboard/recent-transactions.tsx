@@ -25,12 +25,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
-import { MoreHorizontal, CreditCard } from "lucide-react";
+import { MoreHorizontal, CreditCard, Pencil } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "../ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../ui/tooltip";
 
 
-type TransactionInput = Omit<Transaction, "id" | "date" | "userId" | "status">;
+type TransactionInput = Omit<Transaction, "id" | "date" | "userId" | "status" | 'previousState' | 'editedAt'>;
 
 interface RecentTransactionsProps {
   transactions: Transaction[];
@@ -96,7 +97,7 @@ export function RecentTransactions({
   const filteredTransactions = showAll ? transactions : transactions.filter(t => t.status === 'active');
 
   return (
-    <>
+    <TooltipProvider>
       <Card className="col-span-full">
         <CardHeader className="flex flex-row items-center">
           <div className="grid gap-2">
@@ -161,10 +162,27 @@ export function RecentTransactions({
                         </TableCell>
                       )}
                       <TableCell className="hidden md:table-cell">
-                        {new Date(transaction.date).toLocaleString("pt-BR", {
-                          dateStyle: "short",
-                          timeStyle: "short",
-                        })}
+                        <div className="flex items-center gap-2">
+                            <span>
+                                {new Date(transaction.date).toLocaleString("pt-BR", {
+                                dateStyle: "short",
+                                timeStyle: "short",
+                                })}
+                            </span>
+                            {transaction.editedAt && (
+                                <Tooltip>
+                                    <TooltipTrigger>
+                                        <Pencil className="h-3 w-3 text-muted-foreground" />
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        <p>Editado em {new Date(transaction.editedAt).toLocaleDateString('pt-BR')}</p>
+                                        {transaction.previousState && (
+                                            <p>Valor anterior: {formatCurrency(transaction.previousState.amount)}</p>
+                                        )}
+                                    </TooltipContent>
+                                </Tooltip>
+                            )}
+                        </div>
                       </TableCell>
                       <TableCell
                         className={`text-right font-medium ${
@@ -229,6 +247,6 @@ export function RecentTransactions({
                 </AlertDialogFooter>
             </AlertDialogContent>
         </AlertDialog>
-    </>
+    </TooltipProvider>
   );
 }

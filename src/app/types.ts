@@ -12,6 +12,8 @@ export type Transaction = {
   paymentMethod: string;
   userId: string;
   status: 'active' | 'deleted'; // To support soft deletes
+  editedAt?: Date;
+  previousState?: Omit<Transaction, 'id' | 'userId' | 'status' | 'previousState' | 'editedAt'>;
 };
 
 // This type represents the data structure as it is stored in Firestore
@@ -37,3 +39,4 @@ export type Budget = {
   month: number;
   year: number;
 };
+

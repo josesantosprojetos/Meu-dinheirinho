@@ -18,7 +18,7 @@ interface DashboardProps {
   onTabChange: (tab: string) => void;
 }
 
-type TransactionInput = Omit<Transaction, "id" | "date" | "userId" | 'status'>;
+type TransactionInput = Omit<Transaction, "id" | "date" | "userId" | 'status' | 'previousState' | 'editedAt'>;
 
 export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
   const { user } = useUser();
@@ -82,11 +82,28 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
     id?: string,
   ) => {
     if (id) {
-      setLocalTransactions(prev => prev.map(t =>
-        t.id === id
-          ? { ...t, ...transaction, date: t.date } 
-          : t
-      ));
+        const originalTransaction = localTransactions.find(t => t.id === id);
+        if (!originalTransaction) return;
+
+        const previousState = {
+            amount: originalTransaction.amount,
+            category: originalTransaction.category,
+            description: originalTransaction.description,
+            paymentMethod: originalTransaction.paymentMethod,
+            type: originalTransaction.type,
+            date: originalTransaction.date,
+        };
+        
+        const updatedTransaction: Transaction = {
+            ...originalTransaction,
+            ...transaction,
+            editedAt: new Date(),
+            previousState: previousState,
+        };
+
+        setLocalTransactions(prev => prev.map(t =>
+            t.id === id ? updatedTransaction : t
+        ));
     } else {
       const newTransaction: Transaction = {
         id: `local-${Date.now()}`,
