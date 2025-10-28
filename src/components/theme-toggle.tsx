@@ -14,15 +14,15 @@ export function ThemeToggle() {
   return (
     <>
       <DropdownMenuItem onClick={() => setTheme("light")}>
-        <Sun className="mr-2 h-4 w-4" />
+        <Sun />
         <span>Claro</span>
       </DropdownMenuItem>
       <DropdownMenuItem onClick={() => setTheme("dark")}>
-        <Moon className="mr-2 h-4 w-4" />
+        <Moon />
         <span>Escuro</span>
       </DropdownMenuItem>
       <DropdownMenuItem onClick={() => setTheme("system")}>
-        <Monitor className="mr-2 h-4 w-4" />
+        <Monitor />
         <span>Sistema</span>
       </DropdownMenuItem>
     </>

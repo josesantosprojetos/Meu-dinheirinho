@@ -149,13 +149,13 @@ export function AdminDashboardLayout({ children }: AdminDashboardLayoutProps) {
               <DropdownMenuLabel>{user?.displayName || 'Conta de Admin'}</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => router.push('/')}>
-                <LogOut className="mr-2 h-4 w-4" />
+                <LogOut />
                 <span>Voltar ao App</span>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger>
-                  <Paintbrush className="mr-2 h-4 w-4" />
+                  <Paintbrush />
                   <span>Tema</span>
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubContent>
@@ -164,7 +164,7 @@ export function AdminDashboardLayout({ children }: AdminDashboardLayoutProps) {
               </DropdownMenuSub>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleLogout}>
-                <LogOut className="mr-2 h-4 w-4" />
+                <LogOut />
                 <span>Sair</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
