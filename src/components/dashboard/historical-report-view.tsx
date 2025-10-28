@@ -58,7 +58,6 @@ export function HistoricalReportView({ categories }: HistoricalReportViewProps) 
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth());
   const yearOptions = useMemo(() => generateYearOptions(), []);
 
-  // While Firebase is down, we use local state for demonstration
   const [localHistoricalTransactions, setLocalHistoricalTransactions] = useState<Transaction[]>([]);
 
   const historicalTransactionsQuery = useMemo(() => {
@@ -78,29 +77,19 @@ export function HistoricalReportView({ categories }: HistoricalReportViewProps) 
   const { data: historicalData, isLoading } = useCollection<TransactionFirestore>(historicalTransactionsQuery);
 
   useEffect(() => {
-    const firestoreTransactions: Transaction[] = (historicalData || []).map(t => ({
-      ...t,
-      id: t.id,
-      date: t.date ? (t.date as Timestamp).toDate() : new Date(),
-    }));
-
-    // This simulates fetching data for different periods while firebase is down
-    if (!firestore && localHistoricalTransactions.length === 0) {
-      const demoData = [
-          {id: '1', amount: 120, category: 'groceries', date: new Date(2023, 9, 15), description: 'Compra de Outubro', paymentMethod: 'Cartão de Débito', status: 'active', type: 'expense', userId: 'demo'},
-          {id: '2', amount: 50, category: 'transportation', date: new Date(2023, 9, 10), description: 'Gasolina Outubro', paymentMethod: 'Cartão de Crédito', status: 'active', type: 'expense', userId: 'demo'},
-          {id: '3', amount: 5000, category: 'salary', date: new Date(2023, 9, 5), description: 'Salário Outubro', paymentMethod: 'Transferência Bancária', status: 'active', type: 'income', userId: 'demo'},
-          {id: '4', amount: 85.50, category: 'groceries', date: new Date(), description: 'Compra do Mês', paymentMethod: 'Cartão de Débito', status: 'active', type: 'expense', userId: 'demo'},
-      ];
-      setLocalHistoricalTransactions(demoData);
+    if (historicalData) {
+      const firestoreTransactions: Transaction[] = (historicalData || []).map(t => ({
+        ...t,
+        id: t.id,
+        date: t.date ? (t.date as Timestamp).toDate() : new Date(),
+      }));
+       setLocalHistoricalTransactions(firestoreTransactions);
     } else {
-        setLocalHistoricalTransactions(firestoreTransactions);
+      // Se não houver dados (ou a consulta for nula), limpa os dados locais
+      setLocalHistoricalTransactions([]);
     }
-  }, [historicalData, firestore, localHistoricalTransactions.length]);
+  }, [historicalData]);
 
-  const transactionsForPeriod = localHistoricalTransactions.filter(t => 
-      t.date.getFullYear() === selectedYear && t.date.getMonth() === selectedMonth
-  );
 
   return (
     <Card>
@@ -158,7 +147,7 @@ export function HistoricalReportView({ categories }: HistoricalReportViewProps) 
             </div>
         ) : (
             <RecentTransactions
-                transactions={transactionsForPeriod}
+                transactions={localHistoricalTransactions}
                 categories={categories}
                 onSaveTransaction={() => {}}
                 onDeleteTransaction={() => {}}
