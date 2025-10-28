@@ -12,6 +12,7 @@ import { addTransaction, updateBudgets, updateTransaction, deleteTransaction } f
 import { Skeleton } from "../ui/skeleton";
 import { RecentTransactions } from "./recent-transactions";
 import { HistoricalReportView } from "./historical-report-view";
+// import { AIChatView } from "./ai-chat-view";
 
 interface DashboardProps {
   activeTab: string;
@@ -65,16 +66,20 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
 
   // Set local state from Firestore data
   useEffect(() => {
-    const firestoreTransactions: Transaction[] = (transactionsData || []).map(t => ({
-      ...t,
-      id: t.id,
-      date: t.date ? (t.date as Timestamp).toDate() : new Date(),
-    }));
-    setLocalTransactions(firestoreTransactions);
+    if (transactionsData) {
+      const firestoreTransactions: Transaction[] = transactionsData.map(t => ({
+        ...t,
+        id: t.id,
+        date: t.date ? (t.date as Timestamp).toDate() : new Date(),
+      }));
+      setLocalTransactions(firestoreTransactions);
+    }
   }, [transactionsData]);
 
   useEffect(() => {
-    setLocalBudgets(budgetsData || []);
+    if (budgetsData) {
+      setLocalBudgets(budgetsData);
+    }
   }, [budgetsData]);
 
   const handleSaveTransaction = (
@@ -190,6 +195,7 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
           <TabsTrigger value="transactions">Transações</TabsTrigger>
           <TabsTrigger value="budgets">Orçamentos</TabsTrigger>
           <TabsTrigger value="reports">Relatórios</TabsTrigger>
+          {/* <TabsTrigger value="ai-chat">Chat com IA</TabsTrigger> */}
         </TabsList>
       </div>
       <TabsContent value="dashboard">
@@ -219,6 +225,9 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
       <TabsContent value="reports">
          <HistoricalReportView categories={categories} />
       </TabsContent>
+       {/* <TabsContent value="ai-chat">
+         <AIChatView />
+      </TabsContent> */}
     </Tabs>
   );
 }

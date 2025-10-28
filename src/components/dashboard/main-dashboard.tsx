@@ -28,7 +28,6 @@ export function MainDashboard({
       </div>
       <div className="grid gap-4 md:gap-8 lg:grid-cols-2 xl:grid-cols-3">
           <SpendingChart transactions={transactions} categories={categories} />
-          {/* AI-Insights component removed */}
       </div>
       <RecentTransactions
         transactions={transactions.slice(0, 5)}
@@ -39,5 +38,3 @@ export function MainDashboard({
     </div>
   );
 }
-
-    
