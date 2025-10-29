@@ -100,10 +100,9 @@ export function AdminUsersTable({ users }: AdminUsersTableProps) {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuLabel>Ações</DropdownMenuLabel>
-                      <DropdownMenuItem>Editar</DropdownMenuItem>
-                      <DropdownMenuItem>Suspender</DropdownMenuItem>
+                      <DropdownMenuItem>Ver Detalhes</DropdownMenuItem>
                       <DropdownMenuItem className="text-destructive">
-                        Deletar
+                        Suspender Usuário
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -116,3 +115,5 @@ export function AdminUsersTable({ users }: AdminUsersTableProps) {
     </Card>
   );
 }
+
+    

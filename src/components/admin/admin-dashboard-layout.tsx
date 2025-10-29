@@ -30,10 +30,12 @@ import { Logo } from '../logo';
 import { usePathname, useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
-import { useAuth, useUser } from '@/firebase';
+import { useAuth, useCollection, useFirestore, useUser } from '@/firebase';
 import type { ReactNode } from 'react';
 import { ThemeToggle } from '../theme-toggle';
 import { Badge } from '../ui/badge';
+import { useMemo } from 'react';
+import { collectionGroup, query, where } from 'firebase/firestore';
 
 type AdminDashboardLayoutProps = {
   children: ReactNode;
@@ -44,12 +46,22 @@ export function AdminDashboardLayout({ children }: AdminDashboardLayoutProps) {
   const { user } = useUser();
   const router = useRouter();
   const pathname = usePathname();
+  const firestore = useFirestore();
+
+  const newFeedbackQuery = useMemo(() => {
+    if(!firestore) return null;
+    return query(collectionGroup(firestore, 'feedback'), where('status', '==', 'new'));
+  }, [firestore]);
+
+  const { data: newFeedbackData } = useCollection(newFeedbackQuery);
+
+  const newFeedbackCount = newFeedbackData?.length || 0;
 
   const navItems = [
     { href: '/admin', icon: Home, label: 'Dashboard' },
     { href: '/admin/users', icon: Users, label: 'Usuários' },
-    { href: '/admin/feedback', icon: MessageSquareWarning, label: 'Feedbacks' },
-    { href: '/admin/settings', icon: Settings, label: 'Configurações' },
+    { href: '/admin/feedback', icon: MessageSquareWarning, label: 'Feedbacks', badge: newFeedbackCount > 0 ? newFeedbackCount : undefined },
+    // { href: '/admin/settings', icon: Settings, label: 'Configurações' }, // Temporariamente desabilitado
   ];
 
   const handleLogout = async () => {
@@ -82,6 +94,7 @@ export function AdminDashboardLayout({ children }: AdminDashboardLayoutProps) {
                 >
                   <item.icon className="h-4 w-4" />
                   {item.label}
+                  {item.badge && <Badge className="ml-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-full">{item.badge}</Badge>}
                 </Link>
               ))}
             </nav>
@@ -112,12 +125,13 @@ export function AdminDashboardLayout({ children }: AdminDashboardLayoutProps) {
                     key={item.label}
                     href={item.href}
                     className={cn(
-                      'flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary',
-                      pathname === item.href && 'bg-muted text-primary'
+                      'flex items-center gap-4 rounded-lg px-3 py-3 text-muted-foreground transition-all hover:text-primary',
+                       pathname === item.href && 'bg-muted text-primary'
                     )}
                   >
                     <item.icon className="h-5 w-5" />
                     {item.label}
+                    {item.badge && <Badge className="ml-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-full">{item.badge}</Badge>}
                   </Link>
                 ))}
               </nav>
@@ -126,8 +140,12 @@ export function AdminDashboardLayout({ children }: AdminDashboardLayoutProps) {
           <div className="w-full flex-1">
             {/* Can add search here if needed */}
           </div>
-           <Button variant="ghost" size="icon" className="h-8 w-8">
+           <Button variant="ghost" size="icon" className="h-9 w-9 relative">
                 <Bell className="h-4 w-4" />
+                 {newFeedbackCount > 0 && <span className="absolute top-1 right-1 flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+                  </span>}
                 <span className="sr-only">Ver notificações</span>
             </Button>
           <DropdownMenu>
@@ -151,13 +169,13 @@ export function AdminDashboardLayout({ children }: AdminDashboardLayoutProps) {
               <DropdownMenuLabel>{user?.displayName || 'Conta de Admin'}</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => router.push('/')}>
-                <LogOut />
+                <LogOut className="mr-2 h-4 w-4" />
                 <span>Voltar ao App</span>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger>
-                  <Paintbrush />
+                  <Paintbrush className="mr-2 h-4 w-4" />
                   <span>Tema</span>
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubContent>
@@ -166,7 +184,7 @@ export function AdminDashboardLayout({ children }: AdminDashboardLayoutProps) {
               </DropdownMenuSub>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleLogout}>
-                <LogOut />
+                <LogOut className="mr-2 h-4 w-4" />
                 <span>Sair</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -179,3 +197,5 @@ export function AdminDashboardLayout({ children }: AdminDashboardLayoutProps) {
     </div>
   );
 }
+
+    
