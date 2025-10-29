@@ -192,12 +192,14 @@ export function RecentTransactions({
                       </TableCell>
                       <TableCell
                         className={`text-right font-medium ${
-                          transaction.type === "income"
-                            ? "text-green-500"
-                            : ""
+                          transaction.type === 'income'
+                            ? 'text-green-500'
+                            : 'text-destructive'
                         }`}
                       >
-                        {transaction.type === "expense" && transaction.status === 'active' && "-"}
+                        {transaction.type === 'expense' &&
+                          transaction.status === 'active' &&
+                          '-'}
                         {formatCurrency(transaction.amount)}
                       </TableCell>
                       {!isReadOnly && (
