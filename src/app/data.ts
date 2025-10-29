@@ -17,6 +17,7 @@ import {
   ShoppingBag,
   Sparkles,
   Ellipsis,
+  GraduationCap,
 } from "lucide-react";
 import type { Category } from "./types";
 
@@ -150,10 +151,17 @@ export const categories: Category[] = [
     type: "expense",
   },
   {
+    value: "courses",
+    label: "Cursos",
+    icon: GraduationCap,
+    color: "hsl(var(--chart-1))",
+    type: "expense",
+  },
+  {
     value: "others",
     label: "Outros",
     icon: Ellipsis,
-    color: "hsl(var(--chart-1))",
+    color: "hsl(var(--chart-2))",
     type: "expense",
   },
 ];
