@@ -52,7 +52,6 @@ export function DashboardLayout({ children, activeTab, onTabChange }: DashboardL
     { href: "/", icon: Wallet, label: "Transações", tab: "transactions" },
     { href: "/", icon: Target, label: "Orçamentos", tab: "budgets" },
     { href: "/", icon: BarChart3, label: "Relatórios", tab: "reports" },
-    { href: "/", icon: BrainCircuit, label: "Sugestões de melhorias", tab: "ai-chat" },
   ];
 
   const handleLogout = async () => {
@@ -99,6 +98,14 @@ export function DashboardLayout({ children, activeTab, onTabChange }: DashboardL
                   {item.label}
                 </Link>
               ))}
+                <div
+                  className={cn(
+                    "flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all opacity-50 cursor-not-allowed",
+                  )}
+                >
+                  <BrainCircuit className="h-4 w-4" />
+                  Sugestões de melhorias
+                </div>
             </nav>
           </div>
         </div>
@@ -135,6 +142,14 @@ export function DashboardLayout({ children, activeTab, onTabChange }: DashboardL
                     {item.label}
                   </Link>
                 ))}
+                 <div
+                  className={cn(
+                    "flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all opacity-50 cursor-not-allowed",
+                  )}
+                >
+                  <BrainCircuit className="h-5 w-5" />
+                  Sugestões de melhorias
+                </div>
               </nav>
             </SheetContent>
           </Sheet>

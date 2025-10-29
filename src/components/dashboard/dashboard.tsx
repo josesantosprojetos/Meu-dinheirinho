@@ -13,7 +13,6 @@ import { Skeleton } from "../ui/skeleton";
 import { RecentTransactions } from "./recent-transactions";
 import { HistoricalReportView } from "./historical-report-view";
 import { ScrollArea, ScrollBar } from "../ui/scroll-area";
-import { AIChatView } from "./ai-chat-view";
 
 interface DashboardProps {
   activeTab: string;
@@ -197,7 +196,6 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
               <TabsTrigger value="transactions">Transações</TabsTrigger>
               <TabsTrigger value="budgets">Orçamentos</TabsTrigger>
               <TabsTrigger value="reports">Relatórios</TabsTrigger>
-              <TabsTrigger value="ai-chat">Sugestões de melhorias</TabsTrigger>
             </TabsList>
             <ScrollBar orientation="horizontal" />
           </ScrollArea>
@@ -229,9 +227,6 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
       </TabsContent>
       <TabsContent value="reports">
          <HistoricalReportView categories={categories} />
-      </TabsContent>
-      <TabsContent value="ai-chat">
-         <AIChatView />
       </TabsContent>
     </Tabs>
   );
