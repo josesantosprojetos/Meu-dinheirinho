@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { cn } from "@/lib/utils";
 import { FirebaseClientProvider } from "@/firebase";
 import { ThemeProvider } from "@/components/theme-provider";
+import { headers } from 'next/headers';
 
 const ptSans = PT_Sans({
   subsets: ["latin"],
@@ -15,7 +16,7 @@ const ptSans = PT_Sans({
 export const metadata: Metadata = {
   title: "Meu Dinheirinho",
   description: "Seu companheiro pessoal de orçamento e controle de despesas.",
-  manifest: "/manifest.json",
+  // O manifest é movido para o layout para ser condicional
 };
 
 export default function RootLayout({
@@ -23,8 +24,18 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const headersList = headers();
+  const userAgent = headersList.get('user-agent') || '';
+
+  // Verifica se está rodando em uma WebView. A presença de "; wv" é um indicador comum.
+  const isWebView = userAgent.includes('; wv');
+
   return (
     <html lang="pt-BR" suppressHydrationWarning>
+      <head>
+        {/* Adiciona o link do manifesto apenas se NÃO for uma WebView */}
+        {!isWebView && <link rel="manifest" href="/manifest.json" />}
+      </head>
       <body
         className={cn(
           "min-h-screen font-body antialiased",
