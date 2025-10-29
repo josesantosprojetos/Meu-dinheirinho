@@ -167,6 +167,57 @@
         "year",
         "amount"
       ]
+    },
+    "Feedback": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Feedback",
+      "type": "object",
+      "description": "Represents feedback or a bug report submitted by a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the feedback submission."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the user who submitted the feedback."
+        },
+        "description": {
+          "type": "string",
+          "description": "The user's description of the bug or feedback."
+        },
+        "pageUrl": {
+          "type": "string",
+          "description": "The URL of the page where the feedback was submitted."
+        },
+        "userAgent": {
+          "type": "string",
+          "description": "The user agent string of the client."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp indicating when the feedback was submitted."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "new",
+            "in-progress",
+            "resolved"
+          ],
+          "description": "The current status of the feedback."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "description",
+        "pageUrl",
+        "userAgent",
+        "createdAt",
+        "status"
+      ]
     }
   },
   "auth": {
@@ -252,8 +303,28 @@
             }
           ]
         }
+      },
+      {
+        "path": "users/{userId}/feedback/{feedbackId}",
+        "definition": {
+          "entityName": "Feedback",
+          "schema": {
+            "$ref": "#/backend/entities/Feedback"
+          },
+          "description": "Stores feedback and bug reports for a user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "feedbackId",
+              "description": "The unique identifier for the feedback."
+            }
+          ]
+        }
       }
     ],
-    "reasoning": "The Firestore structure is designed to ensure security, scalability, and debuggability, following the principles of Authorization Independence, Clarity of Intent, DBAC (Database Based Access Control), and QAPs (Rules are not Filters). Authorization Independence is achieved through denormalization: key authorization data (like user IDs for ownership) is embedded within documents, eliminating the need for `get()` calls in security rules. This supports atomic operations and simplifies debugging. Structural Segregation is used to maintain homogeneous security postures within collections. Access Modeling employs path-based ownership for user-specific data and membership maps for collaborative access. The design also incorporates explicit state modeling and predictable schemas for data clarity.\n\n*   `users/{userId}`: Stores user profiles. This collection uses path-based ownership.\n*   `users/{userId}/categories/{categoryId}`: Categories are owned by the user. The `userId` is denormalized within each category document to avoid `get()` calls in security rules. QAPs are supported as listing is scoped to the user.\n*   `users/{userId}/transactions/{transactionId}`: Transactions are owned by the user and associated with a category. The `userId` is denormalized within each transaction document. This supports QAPs.\n*   `users/{userId}/budgets/{budgetId}`: Budgets are owned by the user and associated with a category for the specified month and year. The `userId` is denormalized within each budget document."
+    "reasoning": "The Firestore structure is designed to ensure security, scalability, and debuggability, following the principles of Authorization Independence, Clarity of Intent, DBAC (Database Based Access Control), and QAPs (Rules are not Filters). Authorization Independence is achieved through denormalization: key authorization data (like user IDs for ownership) is embedded within documents, eliminating the need for `get()` calls in security rules. This supports atomic operations and simplifies debugging. Structural Segregation is used to maintain homogeneous security postures within collections. Access Modeling employs path-based ownership for user-specific data and membership maps for collaborative access. The design also incorporates explicit state modeling and predictable schemas for data clarity.\n\n*   `users/{userId}`: Stores user profiles. This collection uses path-based ownership.\n*   `users/{userId}/categories/{categoryId}`: Categories are owned by the user. The `userId` is denormalized within each category document to avoid `get()` calls in security rules. QAPs are supported as listing is scoped to the user.\n*   `users/{userId}/transactions/{transactionId}`: Transactions are owned by the user and associated with a category. The `userId` is denormalized within each transaction document. This supports QAPs.\n*   `users/{userId}/budgets/{budgetId}`: Budgets are owned by the user and associated with a category for the specified month and year. The `userId` is denormalized within each budget document.\n*   `users/{userId}/feedback/{feedbackId}`: Feedback is owned by the user. The `userId` is denormalized for authorization independence."
   }
 }
