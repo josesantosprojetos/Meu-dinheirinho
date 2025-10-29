@@ -34,19 +34,26 @@ import type { Category, Transaction } from "@/app/types";
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 
-const paymentMethods = [
+const expensePaymentMethods = [
   "Pix",
   "Cartão de Crédito",
   "Cartão de Débito",
   "Dinheiro",
   "Boleto",
   "Transferência Bancária",
-  "Bolsa Família",
   "Nu Pay",
+];
+
+const incomePaymentMethods = [
+  "Pix",
+  "Dinheiro",
+  "Transferência Bancária",
+  "Bolsa Família",
   "Link de Pagamento",
   "Venda Online",
   "Vendas",
 ];
+
 
 const formSchema = z.object({
   type: z.enum(["income", "expense"]),
@@ -125,6 +132,7 @@ export function AddTransactionDialog({
 
 
   const filteredCategories = categories.filter(c => c.type === transactionType);
+  const paymentMethods = transactionType === 'income' ? incomePaymentMethods : expensePaymentMethods;
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     onSaveTransaction(values, transactionToEdit?.id);
@@ -174,6 +182,7 @@ export function AddTransactionDialog({
                         field.onChange(value);
                         setTransactionType(value);
                         form.setValue("category", "");
+                        form.setValue("paymentMethod", "");
                       }}
                       defaultValue={field.value}
                       className="flex space-x-4"
@@ -226,7 +235,7 @@ export function AddTransactionDialog({
                         <SelectValue placeholder="Selecione uma categoria" />
                       </SelectTrigger>
                     </FormControl>
-                    <SelectContent>
+                    <SelectContent position="popper">
                       {filteredCategories.map((cat) => (
                         <SelectItem key={cat.value} value={cat.value}>
                           {cat.label}
@@ -247,13 +256,14 @@ export function AddTransactionDialog({
                   <Select
                     onValueChange={field.onChange}
                     value={field.value}
+                    key={`payment-${transactionType}`}
                   >
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Selecione o método" />
                       </SelectTrigger>
                     </FormControl>
-                    <SelectContent>
+                    <SelectContent position="popper">
                       {paymentMethods.map((method) => (
                         <SelectItem key={method} value={method}>
                           {method}
@@ -272,7 +282,7 @@ export function AddTransactionDialog({
                 <FormItem>
                   <FormLabel>Descrição</FormLabel>
                   <FormControl>
-                    <Input placeholder="EX.:Compra online" {...field} />
+                    <Input placeholder="EX.: Compra online" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
