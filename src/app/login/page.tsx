@@ -20,6 +20,7 @@ import { Logo } from '@/components/logo';
 import Link from 'next/link';
 import { useAuth } from '@/firebase';
 import { signInWithEmailAndPassword } from 'firebase/auth';
+import Image from 'next/image';
 
 const formSchema = z.object({
   email: z.string().email('E-mail inválido'),
@@ -96,58 +97,70 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/40 p-4">
-      <div className="w-full max-w-md p-6 md:p-8 space-y-8 bg-background rounded-lg shadow-md">
-        <div className="text-center">
-          <Logo />
-          <h1 className="text-2xl font-bold mt-4">Bem-vindo de volta!</h1>
-          <p className="text-muted-foreground">
-            Faça login para acessar seu painel financeiro.
-          </p>
+    <div className="w-full min-h-screen lg:grid lg:grid-cols-2">
+      <div className="flex items-center justify-center p-6 md:p-8">
+        <div className="mx-auto grid w-full max-w-sm gap-6">
+           <div className="text-center">
+            <Logo />
+            <h1 className="text-2xl font-bold mt-4">Bem-vindo de volta!</h1>
+            <p className="text-muted-foreground">
+                Faça login para acessar seu painel financeiro.
+            </p>
+            </div>
+            <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>E-mail</FormLabel>
+                    <FormControl>
+                        <Input
+                        type="email"
+                        placeholder="seu@email.com"
+                        {...field}
+                        />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+                <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Senha</FormLabel>
+                    <FormControl>
+                        <Input type="password" placeholder="••••••••" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+                <Button type="submit" className="w-full" disabled={loading}>
+                {loading ? 'Entrando...' : 'Entrar'}
+                </Button>
+            </form>
+            </Form>
+            <p className="text-center text-sm text-muted-foreground">
+            Não tem uma conta?{' '}
+            <Link href="/signup" className="font-semibold text-primary hover:underline">
+                Cadastre-se
+            </Link>
+            </p>
         </div>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>E-mail</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="email"
-                      placeholder="seu@email.com"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="password"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Senha</FormLabel>
-                  <FormControl>
-                    <Input type="password" placeholder="••••••••" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? 'Entrando...' : 'Entrar'}
-            </Button>
-          </form>
-        </Form>
-        <p className="text-center text-sm text-muted-foreground">
-          Não tem uma conta?{' '}
-          <Link href="/signup" className="font-semibold text-primary hover:underline">
-            Cadastre-se
-          </Link>
-        </p>
+      </div>
+      <div className="hidden bg-muted lg:block">
+        <Image
+            src="https://picsum.photos/seed/money/1920/1080"
+            alt="Imagem decorativa de finanças"
+            width="1920"
+            height="1080"
+            data-ai-hint="finance abstract"
+            className="h-full w-full object-cover dark:brightness-[0.3]"
+        />
       </div>
     </div>
   );
