@@ -15,6 +15,7 @@ const ptSans = PT_Sans({
 export const metadata: Metadata = {
   title: "Meu Dinheirinho",
   description: "Seu companheiro pessoal de orçamento e controle de despesas.",
+  manifest: "/manifest.json",
 };
 
 export default function RootLayout({
