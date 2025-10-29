@@ -10,6 +10,7 @@ import {
   Paintbrush,
   Settings,
   Users,
+  MessageSquareWarning,
 } from 'lucide-react';
 import { signOut } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
@@ -47,6 +48,7 @@ export function AdminDashboardLayout({ children }: AdminDashboardLayoutProps) {
   const navItems = [
     { href: '/admin', icon: Home, label: 'Dashboard' },
     { href: '/admin/users', icon: Users, label: 'Usuários' },
+    { href: '/admin/feedback', icon: MessageSquareWarning, label: 'Feedbacks' },
     { href: '/admin/settings', icon: Settings, label: 'Configurações' },
   ];
 
