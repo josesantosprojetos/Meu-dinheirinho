@@ -152,9 +152,11 @@ export function HistoricalReportView({ categories }: HistoricalReportViewProps) 
                 onSaveTransaction={() => {}}
                 onDeleteTransaction={() => {}}
                 showAll={true}
+                isReadOnly={true}
             />
         )}
       </CardContent>
     </Card>
   );
 }
+

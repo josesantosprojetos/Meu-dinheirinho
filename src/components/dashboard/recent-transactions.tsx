@@ -39,6 +39,7 @@ interface RecentTransactionsProps {
   onSaveTransaction: (transaction: TransactionInput, id?: string) => void;
   onDeleteTransaction: (id: string) => void;
   showAll?: boolean; // To show all transactions including deleted ones in reports
+  isReadOnly?: boolean; // To disable actions in report view
 }
 
 export function RecentTransactions({
@@ -47,6 +48,7 @@ export function RecentTransactions({
   onSaveTransaction,
   onDeleteTransaction,
   showAll = false,
+  isReadOnly = false,
 }: RecentTransactionsProps) {
   const [transactionToEdit, setTransactionToEdit] = useState<Transaction | undefined>(undefined);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -106,7 +108,7 @@ export function RecentTransactions({
               {showAll ? "Histórico completo de todas as movimentações." : "Suas últimas movimentações financeiras deste mês."}
             </CardDescription>
           </div>
-          {!showAll && (
+          {!showAll && !isReadOnly && (
             <div className="ml-auto flex items-center gap-2">
               <QrCodeScannerDialog categories={categories} onAddTransaction={(t) => onSaveTransaction(t, undefined)} />
               <AddTransactionDialog
@@ -123,7 +125,7 @@ export function RecentTransactions({
         <CardContent>
           {filteredTransactions.length === 0 ? (
             <div className="text-center text-muted-foreground py-8">
-              Nenhuma transação registrada.
+              Nenhuma transação registrada para este período.
             </div>
           ) : (
             <Table>
@@ -134,7 +136,7 @@ export function RecentTransactions({
                   {showAll && <TableHead>Status</TableHead>}
                   <TableHead className="hidden md:table-cell">Data</TableHead>
                   <TableHead className="text-right">Valor</TableHead>
-                  {!showAll && <TableHead className="w-[50px] text-right">Ações</TableHead>}
+                  {!showAll && !isReadOnly && <TableHead className="w-[50px] text-right">Ações</TableHead>}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -194,7 +196,7 @@ export function RecentTransactions({
                         {transaction.type === "expense" && transaction.status === 'active' && "-"}
                         {formatCurrency(transaction.amount)}
                       </TableCell>
-                      {!showAll && (
+                      {!showAll && !isReadOnly && (
                         <TableCell className="text-right">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
