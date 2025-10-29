@@ -2,6 +2,7 @@ import type { Transaction, Budget, Category } from "@/app/types";
 import { OverviewCards } from "./overview-cards";
 import { SpendingChart } from "./spending-chart";
 import { RecentTransactions } from "./recent-transactions";
+import { Card } from "../ui/card";
 
 type TransactionInput = Omit<Transaction, "id" | "date" | "userId" | "status">;
 
@@ -22,12 +23,17 @@ export function MainDashboard({
 }: MainDashboardProps) {
 
   return (
-    <div className="grid auto-rows-max items-start gap-4 pt-4 md:gap-8 lg:col-span-2">
-      <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
+    <div className="grid auto-rows-max items-start gap-4 pt-4 md:gap-8">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <OverviewCards transactions={transactions} budgets={budgets} />
       </div>
-      <div className="grid gap-4 md:gap-8 lg:grid-cols-2 xl:grid-cols-3">
-          <SpendingChart transactions={transactions} categories={categories} />
+      <div className="grid gap-4 md:gap-8 lg:grid-cols-5">
+          <Card className="lg:col-span-3">
+            <SpendingChart transactions={transactions} categories={categories} />
+          </Card>
+          <div className="lg:col-span-2">
+            {/* Placeholder for potential future component */}
+          </div>
       </div>
       <RecentTransactions
         transactions={transactions.slice(0, 5)}

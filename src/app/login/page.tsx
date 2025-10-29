@@ -96,8 +96,8 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/40">
-      <div className="w-full max-w-md p-8 space-y-8 bg-background rounded-lg shadow-md">
+    <div className="flex min-h-screen items-center justify-center bg-muted/40 p-4">
+      <div className="w-full max-w-md p-6 md:p-8 space-y-8 bg-background rounded-lg shadow-md">
         <div className="text-center">
           <Logo />
           <h1 className="text-2xl font-bold mt-4">Bem-vindo de volta!</h1>

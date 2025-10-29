@@ -76,16 +76,15 @@ export function HistoricalReportView({ categories }: HistoricalReportViewProps) 
 
   const { data: historicalData, isLoading } = useCollection<TransactionFirestore>(historicalTransactionsQuery);
 
-  useEffect(() => {
+ useEffect(() => {
     if (historicalData) {
-      const firestoreTransactions: Transaction[] = (historicalData || []).map(t => ({
+      const mappedTransactions: Transaction[] = historicalData.map(t => ({
         ...t,
         id: t.id,
         date: t.date ? (t.date as Timestamp).toDate() : new Date(),
       }));
-       setLocalHistoricalTransactions(firestoreTransactions);
+      setLocalHistoricalTransactions(mappedTransactions);
     } else {
-      // Se não houver dados (ou a consulta for nula), limpa os dados locais
       setLocalHistoricalTransactions([]);
     }
   }, [historicalData]);
@@ -104,12 +103,12 @@ export function HistoricalReportView({ categories }: HistoricalReportViewProps) 
                     Visualize seu histórico de transações por período.
                 </CardDescription>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 w-full sm:w-auto">
                 <Select
                     value={String(selectedMonth)}
                     onValueChange={(val) => setSelectedMonth(Number(val))}
                 >
-                    <SelectTrigger className="w-[180px]">
+                    <SelectTrigger className="w-full sm:w-[180px]">
                         <SelectValue placeholder="Mês" />
                     </SelectTrigger>
                     <SelectContent>
@@ -124,7 +123,7 @@ export function HistoricalReportView({ categories }: HistoricalReportViewProps) 
                     value={String(selectedYear)}
                     onValueChange={(val) => setSelectedYear(Number(val))}
                 >
-                    <SelectTrigger className="w-[120px]">
+                    <SelectTrigger className="w-full sm:w-[120px]">
                         <SelectValue placeholder="Ano" />
                     </SelectTrigger>
                     <SelectContent>
@@ -159,4 +158,3 @@ export function HistoricalReportView({ categories }: HistoricalReportViewProps) 
     </Card>
   );
 }
-

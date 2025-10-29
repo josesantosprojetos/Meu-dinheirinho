@@ -25,7 +25,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
-import { MoreHorizontal, CreditCard, Pencil } from "lucide-react";
+import { MoreHorizontal, CreditCard, Pencil, PlusCircle } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "../ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../ui/tooltip";
@@ -101,22 +101,23 @@ export function RecentTransactions({
   return (
     <TooltipProvider>
       <Card className="col-span-full">
-        <CardHeader className="flex flex-row items-center">
-          <div className="grid gap-2">
+        <CardHeader className="flex flex-col md:flex-row md:items-center">
+          <div className="grid gap-2 flex-1">
             <CardTitle>Transações Recentes</CardTitle>
             <CardDescription>
               {showAll ? "Histórico completo de todas as movimentações." : "Suas últimas movimentações financeiras deste mês."}
             </CardDescription>
           </div>
-          {!showAll && !isReadOnly && (
-            <div className="ml-auto flex items-center gap-2">
+          {!isReadOnly && (
+            <div className="ml-auto flex items-center gap-2 mt-4 md:mt-0">
               <QrCodeScannerDialog categories={categories} onAddTransaction={(t) => onSaveTransaction(t, undefined)} />
               <AddTransactionDialog
                 categories={categories}
                 onSaveTransaction={onSave}
               >
                 <Button size="sm" className="h-8 gap-1">
-                  Adicionar
+                   <PlusCircle className="h-4 w-4" />
+                   <span className="hidden sm:inline">Adicionar</span>
                 </Button>
               </AddTransactionDialog>
             </div>
@@ -133,10 +134,10 @@ export function RecentTransactions({
                 <TableRow>
                   <TableHead>Descrição</TableHead>
                   <TableHead className="hidden sm:table-cell">Categoria</TableHead>
-                  {showAll && <TableHead>Status</TableHead>}
+                  {showAll && <TableHead className="hidden md:table-cell">Status</TableHead>}
                   <TableHead className="hidden md:table-cell">Data</TableHead>
                   <TableHead className="text-right">Valor</TableHead>
-                  {!showAll && !isReadOnly && <TableHead className="w-[50px] text-right">Ações</TableHead>}
+                  {!isReadOnly && <TableHead className="w-[50px] text-right">Ações</TableHead>}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -146,6 +147,9 @@ export function RecentTransactions({
                     <TableRow key={transaction.id} className={transaction.status === 'deleted' ? 'opacity-50' : ''}>
                       <TableCell>
                         <div className="font-medium">{transaction.description}</div>
+                        <div className="text-xs text-muted-foreground flex items-center gap-1 md:hidden">
+                            {category && <Badge variant="outline" className="whitespace-nowrap">{category.label}</Badge>}
+                        </div>
                         <div className="text-xs text-muted-foreground flex items-center gap-1">
                             <CreditCard className="h-3 w-3" />
                             {transaction.paymentMethod}
@@ -155,7 +159,7 @@ export function RecentTransactions({
                         {category && <Badge variant="outline">{category.label}</Badge>}
                       </TableCell>
                        {showAll && (
-                        <TableCell>
+                        <TableCell className="hidden md:table-cell">
                           {transaction.status === 'deleted' ? (
                             <Badge variant="destructive">Apagado</Badge>
                           ) : (
@@ -196,7 +200,7 @@ export function RecentTransactions({
                         {transaction.type === "expense" && transaction.status === 'active' && "-"}
                         {formatCurrency(transaction.amount)}
                       </TableCell>
-                      {!showAll && !isReadOnly && (
+                      {!isReadOnly && (
                         <TableCell className="text-right">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>

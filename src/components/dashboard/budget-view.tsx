@@ -57,7 +57,7 @@ export function BudgetView({
   return (
     <Card>
       <CardHeader>
-        <div className="flex justify-between items-start">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
             <CardTitle>Defina Seus Orçamentos</CardTitle>
             <CardDescription>
@@ -70,14 +70,14 @@ export function BudgetView({
       <CardContent>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {categories.map((category) => (
-            <div key={category.value} className="flex items-center gap-4">
+            <div key={category.value} className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
               <div className="flex items-center gap-3 flex-1">
                 <div className="p-2 bg-muted rounded-md">
                    <category.icon className="h-5 w-5 text-muted-foreground" />
                 </div>
                 <span className="font-medium">{category.label}</span>
               </div>
-              <div className="relative w-32">
+              <div className="relative w-full sm:w-32">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">R$</span>
                 <Input
                   type="number"

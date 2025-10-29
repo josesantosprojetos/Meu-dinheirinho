@@ -12,7 +12,7 @@ import { addTransaction, updateBudgets, updateTransaction, deleteTransaction } f
 import { Skeleton } from "../ui/skeleton";
 import { RecentTransactions } from "./recent-transactions";
 import { HistoricalReportView } from "./historical-report-view";
-// import { AIChatView } from "./ai-chat-view";
+import { ScrollArea, ScrollBar } from "../ui/scroll-area";
 
 interface DashboardProps {
   activeTab: string;
@@ -190,13 +190,15 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
   return (
     <Tabs value={activeTab} onValueChange={onTabChange} className="space-y-4">
       <div className="flex items-center">
-        <TabsList>
-          <TabsTrigger value="dashboard">Painel</TabsTrigger>
-          <TabsTrigger value="transactions">Transações</TabsTrigger>
-          <TabsTrigger value="budgets">Orçamentos</TabsTrigger>
-          <TabsTrigger value="reports">Relatórios</TabsTrigger>
-          {/* <TabsTrigger value="ai-chat">Chat com IA</TabsTrigger> */}
-        </TabsList>
+         <ScrollArea className="w-full whitespace-nowrap">
+            <TabsList>
+              <TabsTrigger value="dashboard">Painel</TabsTrigger>
+              <TabsTrigger value="transactions">Transações</TabsTrigger>
+              <TabsTrigger value="budgets">Orçamentos</TabsTrigger>
+              <TabsTrigger value="reports">Relatórios</TabsTrigger>
+            </TabsList>
+            <ScrollBar orientation="horizontal" />
+          </ScrollArea>
       </div>
       <TabsContent value="dashboard">
         <MainDashboard
@@ -213,6 +215,7 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
             categories={categories}
             onSaveTransaction={handleSaveTransaction}
             onDeleteTransaction={handleDeleteTransaction}
+            showAll
         />
       </TabsContent>
       <TabsContent value="budgets">
@@ -225,9 +228,6 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
       <TabsContent value="reports">
          <HistoricalReportView categories={categories} />
       </TabsContent>
-       {/* <TabsContent value="ai-chat">
-         <AIChatView />
-      </TabsContent> */}
     </Tabs>
   );
 }

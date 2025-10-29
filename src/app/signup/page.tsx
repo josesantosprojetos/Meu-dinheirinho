@@ -101,8 +101,8 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/40">
-      <div className="w-full max-w-md p-8 space-y-6 bg-background rounded-lg shadow-md">
+    <div className="flex min-h-screen items-center justify-center bg-muted/40 p-4">
+      <div className="w-full max-w-md p-6 md:p-8 space-y-6 bg-background rounded-lg shadow-md">
         <div className="text-center">
           <Logo />
           <h1 className="text-2xl font-bold mt-4">Crie sua Conta</h1>
@@ -112,7 +112,7 @@ export default function SignupPage() {
         </div>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-             <div className="grid grid-cols-2 gap-4">
+             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="firstName"

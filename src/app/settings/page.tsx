@@ -78,8 +78,8 @@ function SettingsPageContents() {
       </CardHeader>
       <CardContent>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 max-w-lg">
-            <div className="flex items-center gap-6">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 max-w-2xl">
+            <div className="flex flex-col md:flex-row items-center gap-6">
                <div className="relative group">
                 <Avatar className="h-24 w-24 border">
                     <AvatarImage src={avatarPreview || userAvatarUrl} alt={user?.displayName || 'Avatar'} />
@@ -99,7 +99,7 @@ function SettingsPageContents() {
                     onChange={handleAvatarChange}
                 />
               </div>
-              <div className="grid grid-cols-2 gap-4 flex-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1 w-full">
                 <FormField
                   control={form.control}
                   name="firstName"
