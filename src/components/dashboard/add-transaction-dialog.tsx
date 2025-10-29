@@ -51,8 +51,6 @@ const incomePaymentMethods = [
   "Transferência Bancária",
   "Bolsa Família",
   "Link de Pagamento",
-  "Venda Online",
-  "Vendas",
 ];
 
 
@@ -101,7 +99,7 @@ export function AddTransactionDialog({
     resolver: zodResolver(formSchema),
     defaultValues: {
       type: "expense",
-      amount: 0,
+      amount: undefined,
       category: "",
       description: "",
       paymentMethod: "",
@@ -109,25 +107,28 @@ export function AddTransactionDialog({
   });
 
   useEffect(() => {
-    const valuesToSet = transactionToEdit || initialValues;
-    if (valuesToSet) {
-      form.reset({
-        type: valuesToSet.type || "expense",
-        amount: valuesToSet.amount || 0,
-        category: valuesToSet.category || "",
-        description: valuesToSet.description || "",
-        paymentMethod: valuesToSet.paymentMethod || "",
-      });
-      setTransactionType(valuesToSet.type || 'expense');
-    } else {
+    if (open) { // Apenas reseta o formulário quando o diálogo é aberto
+        const valuesToSet = transactionToEdit || initialValues;
+        if (valuesToSet) {
         form.reset({
-            type: "expense",
-            amount: 0,
-            category: "",
-            description: "",
-            paymentMethod: "",
+            type: valuesToSet.type || "expense",
+            amount: valuesToSet.amount || undefined,
+            category: valuesToSet.category || "",
+            description: valuesToSet.description || "",
+            paymentMethod: valuesToSet.paymentMethod || "",
         });
-        setTransactionType("expense");
+        setTransactionType(valuesToSet.type || 'expense');
+        } else {
+            // Reset to default for new transaction
+            form.reset({
+                type: "expense",
+                amount: undefined,
+                category: "",
+                description: "",
+                paymentMethod: "",
+            });
+            setTransactionType("expense");
+        }
     }
   }, [initialValues, transactionToEdit, form, open]);
 
@@ -146,16 +147,6 @@ export function AddTransactionDialog({
   }
   
   const handleOpenChange = (isOpen: boolean) => {
-    if (!isOpen) {
-        form.reset({
-            type: "expense",
-            amount: 0,
-            category: "",
-            description: "",
-            paymentMethod: "",
-        });
-        setTransactionType("expense");
-    }
     setOpen(isOpen);
   }
 
@@ -214,7 +205,13 @@ export function AddTransactionDialog({
                 <FormItem>
                   <FormLabel>Valor</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="0,00" {...field} />
+                    <Input 
+                      type="number" 
+                      placeholder="0,00" 
+                      {...field} 
+                      value={field.value === 0 ? '' : field.value} // Mostra vazio se for 0
+                      onChange={(e) => field.onChange(e.target.valueAsNumber || 0)} // Garante que o valor seja numérico
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
