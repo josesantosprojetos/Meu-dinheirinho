@@ -3,6 +3,7 @@
 import Link from "next/link";
 import {
   BarChart3,
+  BrainCircuit,
   CircleUser,
   Home,
   LogOut,
@@ -51,6 +52,7 @@ export function DashboardLayout({ children, activeTab, onTabChange }: DashboardL
     { href: "/", icon: Wallet, label: "Transações", tab: "transactions" },
     { href: "/", icon: Target, label: "Orçamentos", tab: "budgets" },
     { href: "/", icon: BarChart3, label: "Relatórios", tab: "reports" },
+    { href: "/", icon: BrainCircuit, label: "Sugestões de melhorias", tab: "ai-chat" },
   ];
 
   const handleLogout = async () => {
