@@ -28,7 +28,7 @@ const nextConfig = {
         pathname: '/**',
       },
       {
-        protocol: 'https',
+        protocol: 'httpshttps',
         hostname: 'ui-avatars.com',
         port: '',
         pathname: '/api/**',
@@ -40,6 +40,19 @@ const nextConfig = {
         pathname: '/**'
       }
     ],
+  },
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          {
+            key: 'Content-Security-Policy',
+            value: "frame-ancestors '*'",
+          },
+        ],
+      },
+    ];
   },
 };
 
