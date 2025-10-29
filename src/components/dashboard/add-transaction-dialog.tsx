@@ -42,6 +42,7 @@ const expensePaymentMethods = [
   "Boleto",
   "Transferência Bancária",
   "Nu Pay",
+  "Criptomoedas",
 ];
 
 const incomePaymentMethods = [
