@@ -40,3 +40,17 @@ export type Budget = {
   year: number;
 };
 
+// This type represents feedback or a bug report submitted by a user.
+export type Feedback = {
+  id: string;
+  userId: string;
+  description: string;
+  pageUrl: string;
+  userAgent: string;
+  createdAt: Date;
+  status: 'new' | 'in-progress' | 'resolved';
+}
+
+export type FeedbackFirestore = Omit<Feedback, 'id' | 'createdAt'> & {
+  createdAt: Timestamp;
+};

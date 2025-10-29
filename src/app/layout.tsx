@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { FirebaseClientProvider } from "@/firebase";
 import { ThemeProvider } from "@/components/theme-provider";
 import { headers } from 'next/headers';
+import { FeedbackButton } from "@/components/feedback-button";
 
 const ptSans = PT_Sans({
   subsets: ["latin"],
@@ -50,6 +51,7 @@ export default function RootLayout({
         >
           <FirebaseClientProvider>
             {children}
+            <FeedbackButton />
           </FirebaseClientProvider>
           <Toaster />
         </ThemeProvider>

@@ -12,7 +12,7 @@ import {
   serverTimestamp,
   Firestore,
 } from 'firebase/firestore';
-import type { Budget, Transaction } from '@/app/types';
+import type { Budget, Transaction, Feedback } from '@/app/types';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 
@@ -132,4 +132,29 @@ export async function updateBudgets(
     });
     errorEmitter.emit('permission-error', permissionError);
   }
+}
+
+export type FeedbackInput = Omit<Feedback, 'id' | 'userId' | 'createdAt' | 'status'>;
+
+export function addFeedback(
+  db: Firestore,
+  userId: string,
+  feedback: FeedbackInput
+) {
+  const feedbackWithMeta = {
+    ...feedback,
+    userId,
+    status: 'new' as const,
+    createdAt: serverTimestamp(),
+  };
+
+  const colRef = collection(db, `users/${userId}/feedback`);
+  addDoc(colRef, feedbackWithMeta).catch(async (serverError) => {
+    const permissionError = new FirestorePermissionError({
+      path: colRef.path,
+      operation: 'create',
+      requestResourceData: feedbackWithMeta,
+    });
+    errorEmitter.emit('permission-error', permissionError);
+  });
 }
