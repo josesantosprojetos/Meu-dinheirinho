@@ -15,12 +15,14 @@ import { useToast } from "@/hooks/use-toast";
 
 interface BudgetViewProps {
   budgets: Budget[];
+  previousMonthBudgets: Budget[];
   categories: Category[];
   onUpdateBudgets: (budgets: Omit<Budget, 'id' | 'userId' | 'month' | 'year'>[]) => void;
 }
 
 export function BudgetView({
   budgets,
+  previousMonthBudgets,
   categories,
   onUpdateBudgets,
 }: BudgetViewProps) {
@@ -28,12 +30,27 @@ export function BudgetView({
   const { toast } = useToast();
 
   useEffect(() => {
-    const budgetMap = budgets.reduce((acc, b) => {
-      acc[b.category] = b.amount;
-      return acc;
-    }, {} as Record<string, number>);
-    setLocalBudgets(budgetMap);
-  }, [budgets]);
+    // Se existem orçamentos para o mês atual, use-os.
+    if (budgets.length > 0) {
+        const budgetMap = budgets.reduce((acc, b) => {
+            acc[b.category] = b.amount;
+            return acc;
+        }, {} as Record<string, number>);
+        setLocalBudgets(budgetMap);
+    } 
+    // Senão, use os orçamentos do mês anterior como base.
+    else if (previousMonthBudgets.length > 0) {
+        const previousBudgetMap = previousMonthBudgets.reduce((acc, b) => {
+            acc[b.category] = b.amount;
+            return acc;
+        }, {} as Record<string, number>);
+        setLocalBudgets(previousBudgetMap);
+    }
+    // Se não houver nenhum, começa zerado.
+    else {
+        setLocalBudgets({});
+    }
+  }, [budgets, previousMonthBudgets]);
 
   const handleBudgetChange = (category: string, amount: string) => {
     const numAmount = parseFloat(amount) || 0;
@@ -46,7 +63,8 @@ export function BudgetView({
         category: cat.value,
         amount: localBudgets[cat.value] || 0,
       })
-    );
+    ).filter(b => b.amount > 0); // Salva apenas orçamentos com valor maior que zero
+
     onUpdateBudgets(newBudgets);
     toast({
         title: "Orçamentos Atualizados",
@@ -61,7 +79,7 @@ export function BudgetView({
           <div>
             <CardTitle>Defina Seus Orçamentos</CardTitle>
             <CardDescription>
-              Defina suas metas de gastos mensais para cada categoria.
+              Defina suas metas de gastos mensais. Se nenhum valor for definido para este mês, os valores do mês anterior serão usados como base.
             </CardDescription>
           </div>
           <Button onClick={handleSaveChanges}>Salvar Alterações</Button>

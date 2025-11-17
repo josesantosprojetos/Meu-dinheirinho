@@ -29,6 +29,7 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
 
   const [localTransactions, setLocalTransactions] = useState<Transaction[]>([]);
   const [localBudgets, setLocalBudgets] = useState<Budget[]>([]);
+  const [localPreviousMonthBudgets, setLocalPreviousMonthBudgets] = useState<Budget[]>([]);
 
 
   // Query for current month transactions
@@ -53,6 +54,22 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
       where("year", "==", currentYear)
     );
   }, [firestore, user, currentMonth, currentYear]);
+  
+  // Budgets query for the previous month
+  const previousMonthBudgetsQuery = useMemo(() => {
+    if (!user || !firestore) return null;
+    const previousMonthDate = new Date(currentYear, currentMonth, 1);
+    previousMonthDate.setMonth(previousMonthDate.getMonth() - 1);
+    const previousMonth = previousMonthDate.getMonth() + 1;
+    const previousMonthYear = previousMonthDate.getFullYear();
+
+    return query(
+        collection(firestore, `users/${user.uid}/budgets`),
+        where("month", "==", previousMonth),
+        where("year", "==", previousMonthYear)
+    );
+  }, [firestore, user, currentMonth, currentYear]);
+
 
   const {
     data: transactionsData,
@@ -63,6 +80,11 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
     data: budgetsData,
     isLoading: budgetsLoading,
   } = useCollection<Budget>(budgetsQuery);
+
+  const {
+    data: previousMonthBudgetsData,
+    isLoading: previousMonthBudgetsLoading,
+  } = useCollection<Budget>(previousMonthBudgetsQuery);
 
   // Set local state from Firestore data
   useEffect(() => {
@@ -81,6 +103,12 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
       setLocalBudgets(budgetsData);
     }
   }, [budgetsData]);
+
+  useEffect(() => {
+    if (previousMonthBudgetsData) {
+        setLocalPreviousMonthBudgets(previousMonthBudgetsData);
+    }
+  }, [previousMonthBudgetsData]);
 
   const handleSaveTransaction = (
     transaction: TransactionInput,
@@ -158,7 +186,7 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
   
   const activeTransactions = localTransactions.filter(t => t.status === 'active');
   
-  if (transactionsLoading || budgetsLoading) {
+  if (transactionsLoading || budgetsLoading || previousMonthBudgetsLoading) {
       return (
         <div className="space-y-8">
             <div className="flex items-center">
@@ -221,6 +249,7 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
       <TabsContent value="budgets">
         <BudgetView
           budgets={localBudgets}
+          previousMonthBudgets={localPreviousMonthBudgets}
           categories={categories.filter((c) => c.type === "expense")}
           onUpdateBudgets={handleUpdateBudgets}
         />
