@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -52,6 +52,22 @@ export function BudgetView({
     }
   }, [budgets, previousMonthBudgets]);
 
+  const sortedCategories = useMemo(() => {
+    return [...categories].sort((a, b) => {
+      const budgetA = localBudgets[a.value] || 0;
+      const budgetB = localBudgets[b.value] || 0;
+
+      if (budgetA > 0 && budgetB <= 0) {
+        return -1; // A (preenchido) vem antes de B (vazio)
+      }
+      if (budgetA <= 0 && budgetB > 0) {
+        return 1; // B (preenchido) vem antes de A (vazio)
+      }
+      return a.label.localeCompare(b.label); // Mantém a ordem alfabética para grupos iguais
+    });
+  }, [categories, localBudgets]);
+
+
   const handleBudgetChange = (category: string, amount: string) => {
     const numAmount = parseFloat(amount) || 0;
     setLocalBudgets((prev) => ({ ...prev, [category]: numAmount }));
@@ -87,7 +103,7 @@ export function BudgetView({
       </CardHeader>
       <CardContent>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {categories.map((category) => (
+          {sortedCategories.map((category) => (
             <div key={category.value} className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
               <div className="flex items-center gap-3 flex-1">
                 <div className="p-2 bg-muted rounded-md">
