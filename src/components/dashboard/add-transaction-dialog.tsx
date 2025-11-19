@@ -163,6 +163,10 @@ export function AddTransactionDialog({
   }
   
   const handleOpenChange = (isOpen: boolean) => {
+    if (isOpen && !user) {
+        router.push('/signup');
+        return;
+    }
     setOpen(isOpen);
   }
 

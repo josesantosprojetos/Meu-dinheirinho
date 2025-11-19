@@ -79,7 +79,7 @@ export function FeedbackButton() {
   };
 
   // Do not show the button if user is not logged in or on auth pages
-  if (pathname.startsWith('/login') || pathname.startsWith('/signup')) {
+  if (!user || pathname.startsWith('/login') || pathname.startsWith('/signup')) {
     return null;
   }
   
