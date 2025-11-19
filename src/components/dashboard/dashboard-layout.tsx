@@ -11,6 +11,7 @@ import {
   Paintbrush,
   Settings,
   Target,
+  UserPlus,
   Wallet,
 } from "lucide-react";
 import { signOut } from "firebase/auth";
@@ -58,12 +59,17 @@ export function DashboardLayout({ children, activeTab, onTabChange }: DashboardL
     if (auth) {
       await signOut(auth);
     }
-    router.push('/login');
+    // O login anônimo automático cuidará do estado, não precisa redirecionar
+    router.refresh();
   };
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, tab: string) => {
     e.preventDefault();
     if (tab === 'settings') {
+        if(user?.isAnonymous) {
+            router.push('/signup');
+            return;
+        }
         router.push('/settings');
     } else {
         if(window.location.pathname.includes('/settings')) {
@@ -72,8 +78,10 @@ export function DashboardLayout({ children, activeTab, onTabChange }: DashboardL
         onTabChange(tab);
     }
   };
+  
+  const userIsAnonymous = user?.isAnonymous;
+  const userAvatarUrl = (user && !userIsAnonymous) ? (user.photoURL || `https://ui-avatars.com/api/?name=${user.displayName || 'U'}&background=random`) : `https://ui-avatars.com/api/?name=?&background=slate&color=fff`;
 
-  const userAvatarUrl = user?.photoURL || `https://ui-avatars.com/api/?name=${user?.displayName || 'User'}&background=random`;
 
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
@@ -159,30 +167,45 @@ export function DashboardLayout({ children, activeTab, onTabChange }: DashboardL
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="secondary" size="icon" className="rounded-full">
-                {user ? (
-                   <Image
+                <Image
                     src={userAvatarUrl}
-                    alt={user.displayName || 'Avatar do usuário'}
+                    alt="Avatar do usuário"
                     width={36}
                     height={36}
                     className="rounded-full"
-                  />
-                ) : (
-                  <CircleUser className="h-5 w-5" />
-                )}
-
+                />
                 <span className="sr-only">Alternar menu do usuário</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuLabel>{user?.displayName || 'Minha Conta'}</DropdownMenuLabel>
+              <DropdownMenuLabel>{userIsAnonymous ? "Usuário Anônimo" : (user?.displayName || 'Minha Conta')}</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => router.push('/settings')}>
-                <Settings />
-                <span>Configurações</span>
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuSub>
+              {userIsAnonymous ? (
+                <>
+                    <DropdownMenuItem onClick={() => router.push('/signup')}>
+                        <UserPlus />
+                        <span>Criar Conta</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => router.push('/login')}>
+                        <LogOut />
+                        <span>Fazer Login</span>
+                    </DropdownMenuItem>
+                </>
+              ) : (
+                <>
+                    <DropdownMenuItem onClick={() => router.push('/settings')}>
+                        <Settings />
+                        <span>Configurações</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={handleLogout}>
+                        <LogOut />
+                        <span>Sair</span>
+                    </DropdownMenuItem>
+                </>
+              )}
+               <DropdownMenuSeparator />
+               <DropdownMenuSub>
                 <DropdownMenuSubTrigger>
                   <Paintbrush />
                   <span>Tema</span>
@@ -191,11 +214,6 @@ export function DashboardLayout({ children, activeTab, onTabChange }: DashboardL
                   <ThemeToggle />
                 </DropdownMenuSubContent>
               </DropdownMenuSub>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={handleLogout}>
-                <LogOut />
-                <span>Sair</span>
-              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </header>
@@ -206,3 +224,5 @@ export function DashboardLayout({ children, activeTab, onTabChange }: DashboardL
     </div>
   );
 }
+
+    
