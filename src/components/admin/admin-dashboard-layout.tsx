@@ -124,11 +124,11 @@ export function AdminDashboardLayout({ children }: AdminDashboardLayoutProps) {
       </div>
       <div className="flex flex-col">
         <header className="flex h-14 items-center justify-between gap-4 border-b bg-background px-4 lg:h-[60px] lg:px-6">
-           <div className="flex items-center gap-4">
+           <div className="flex items-center gap-4 md:hidden">
               <Logo />
             </div>
           
-          <div className="flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-2">
             <Button variant="ghost" size="icon" className="h-9 w-9 relative">
                   <Bell className="h-4 w-4" />
                    {newFeedbackCount > 0 && <span className="absolute top-1 right-1 flex h-2 w-2">

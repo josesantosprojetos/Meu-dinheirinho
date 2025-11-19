@@ -186,11 +186,11 @@ export function DashboardLayout({ children, activeTab, onTabChange }: DashboardL
       </div>
       <div className="flex flex-col">
          <header className="flex h-14 items-center justify-between gap-4 border-b bg-background px-4 lg:h-[60px] lg:px-6">
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-4 md:hidden">
               <Logo />
             </div>
             
-            <div className="flex items-center gap-4">
+            <div className="ml-auto flex items-center gap-4">
               <Sheet>
                   <SheetTrigger asChild>
                   <Button
