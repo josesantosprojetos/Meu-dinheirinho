@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from "next/link";
@@ -33,7 +34,7 @@ import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { useAuth, useUser } from "@/firebase";
-import type { ReactNode } from 'react';
+import { type ReactNode, useState, useEffect } from 'react';
 import { ThemeToggle } from "../theme-toggle";
 
 type DashboardLayoutProps = {
@@ -47,6 +48,7 @@ export function DashboardLayout({ children, activeTab, onTabChange }: DashboardL
   const auth = useAuth();
   const { user } = useUser();
   const router = useRouter();
+  const [avatarUrl, setAvatarUrl] = useState('');
 
   const navItems = [
     { href: "/", icon: Home, label: "Painel", tab: "dashboard" },
@@ -58,8 +60,10 @@ export function DashboardLayout({ children, activeTab, onTabChange }: DashboardL
   const handleLogout = async () => {
     if (auth) {
       await signOut(auth);
+       if (typeof window !== 'undefined') {
+          localStorage.removeItem('user-avatar');
+      }
     }
-    // O login anônimo automático cuidará do estado, não precisa redirecionar
     router.refresh();
   };
 
@@ -80,7 +84,23 @@ export function DashboardLayout({ children, activeTab, onTabChange }: DashboardL
   };
   
   const userIsAnonymous = user?.isAnonymous;
-  const userAvatarUrl = (user && !userIsAnonymous) ? (user.photoURL || `https://ui-avatars.com/api/?name=${user.displayName || 'U'}&background=random`) : `https://ui-avatars.com/api/?name=?&background=slate&color=fff`;
+
+  useEffect(() => {
+    let currentAvatar = '';
+    if (typeof window !== 'undefined' && !userIsAnonymous) {
+      currentAvatar = localStorage.getItem('user-avatar') || '';
+    }
+
+    if (currentAvatar) {
+        setAvatarUrl(currentAvatar);
+    } else if (user && !userIsAnonymous) {
+        currentAvatar = user.photoURL || `https://ui-avatars.com/api/?name=${user.displayName || 'U'}&background=random`;
+        setAvatarUrl(currentAvatar);
+    } else {
+        currentAvatar = `https://ui-avatars.com/api/?name=?&background=slate&color=fff`;
+        setAvatarUrl(currentAvatar);
+    }
+  }, [user, userIsAnonymous]);
 
 
   return (
@@ -168,11 +188,12 @@ export function DashboardLayout({ children, activeTab, onTabChange }: DashboardL
             <DropdownMenuTrigger asChild>
               <Button variant="secondary" size="icon" className="rounded-full">
                 <Image
-                    src={userAvatarUrl}
+                    src={avatarUrl}
                     alt="Avatar do usuário"
                     width={36}
                     height={36}
                     className="rounded-full"
+                    key={avatarUrl}
                 />
                 <span className="sr-only">Alternar menu do usuário</span>
               </Button>
@@ -183,23 +204,23 @@ export function DashboardLayout({ children, activeTab, onTabChange }: DashboardL
               {userIsAnonymous ? (
                 <>
                     <DropdownMenuItem onClick={() => router.push('/signup')}>
-                        <UserPlus />
+                        <UserPlus className="mr-2" />
                         <span>Criar Conta</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => router.push('/login')}>
-                        <LogOut />
+                        <LogOut className="mr-2" />
                         <span>Fazer Login</span>
                     </DropdownMenuItem>
                 </>
               ) : (
                 <>
                     <DropdownMenuItem onClick={() => router.push('/settings')}>
-                        <Settings />
+                        <Settings className="mr-2" />
                         <span>Configurações</span>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={handleLogout}>
-                        <LogOut />
+                        <LogOut className="mr-2" />
                         <span>Sair</span>
                     </DropdownMenuItem>
                 </>
@@ -207,7 +228,7 @@ export function DashboardLayout({ children, activeTab, onTabChange }: DashboardL
                <DropdownMenuSeparator />
                <DropdownMenuSub>
                 <DropdownMenuSubTrigger>
-                  <Paintbrush />
+                  <Paintbrush className="mr-2" />
                   <span>Tema</span>
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubContent>

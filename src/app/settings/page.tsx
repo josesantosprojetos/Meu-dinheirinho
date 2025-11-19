@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, ChangeEvent, useRef } from 'react';
+import { useState, ChangeEvent, useRef, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -15,6 +15,7 @@ import { DashboardLayout } from '@/components/dashboard/dashboard-layout';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Camera } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { updateProfile } from 'firebase/auth';
 
 const formSchema = z.object({
   firstName: z.string().min(1, 'O nome é obrigatório'),
@@ -26,12 +27,28 @@ type FormValues = z.infer<typeof formSchema>;
 function SettingsPageContents() {
   const { user } = useUser();
   const { toast } = useToast();
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const userAvatarUrl = user?.photoURL || `https://ui-avatars.com/api/?name=${user?.displayName || 'U'}&background=random&color=fff`;
+  // Carrega o avatar do localStorage ao montar o componente
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const savedAvatar = localStorage.getItem('user-avatar');
+      if (savedAvatar) {
+        setAvatarPreview(savedAvatar);
+      }
+    }
+  }, []);
 
+  const generateAvatarUrl = () => {
+    if (avatarPreview) return avatarPreview;
+    if (user?.photoURL) return user.photoURL;
+    return `https://ui-avatars.com/api/?name=${user?.displayName || 'U'}&background=random&color=fff`;
+  };
+
+  const userAvatarUrl = generateAvatarUrl();
   const defaultFirstName = user?.displayName?.split(' ')[0] || '';
   const defaultLastName = user?.displayName?.split(' ').slice(1).join(' ') || '';
 
@@ -42,13 +59,29 @@ function SettingsPageContents() {
       lastName: defaultLastName,
     },
   });
+  
+  // Atualiza o formulário se os dados do usuário mudarem
+  useEffect(() => {
+     if(user?.displayName) {
+         form.reset({
+             firstName: user.displayName.split(' ')[0] || '',
+             lastName: user.displayName.split(' ').slice(1).join(' ') || '',
+         })
+     }
+  }, [user, form]);
+
 
   const handleAvatarChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       const reader = new FileReader();
       reader.onloadend = () => {
-        setAvatarPreview(reader.result as string);
+        const result = reader.result as string;
+        setAvatarPreview(result);
+        if (typeof window !== 'undefined') {
+            // Salva a imagem no localStorage para persistência
+            localStorage.setItem('user-avatar', result);
+        }
       };
       reader.readAsDataURL(file);
     }
@@ -56,18 +89,41 @@ function SettingsPageContents() {
 
   async function onSubmit(values: FormValues) {
     setLoading(true);
-    // TODO: Implementar a lógica de atualização do perfil do usuário e upload da imagem no Firebase
-    console.log('Novos dados do perfil:', values);
-    if (avatarPreview) {
-        console.log('Nova imagem de avatar selecionada.');
+    
+    if (!user) {
+        toast({ title: "Erro", description: "Usuário não encontrado.", variant: "destructive" });
+        setLoading(false);
+        return;
     }
-    toast({
-      title: 'Perfil Atualizado (Simulação)',
-      description: `Seu nome foi alterado para ${values.firstName} ${values.lastName}. A funcionalidade real será conectada em breve.`,
-    });
-    // Simular uma chamada de API
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    setLoading(false);
+
+    try {
+        const newDisplayName = `${values.firstName} ${values.lastName}`;
+        // Aqui seria a lógica de upload da imagem para o Firebase Storage
+        // Por enquanto, a imagem já está salva no localStorage
+
+        await updateProfile(user, {
+            displayName: newDisplayName,
+            // photoURL seria atualizado com o URL do Firebase Storage
+        });
+        
+        toast({
+            title: 'Perfil Atualizado!',
+            description: 'Suas informações foram salvas com sucesso.',
+        });
+
+        // Força uma atualização para que o layout pegue o novo nome de usuário
+        router.refresh();
+
+    } catch (error) {
+        console.error("Erro ao atualizar perfil:", error);
+        toast({
+            title: "Erro ao atualizar",
+            description: "Não foi possível salvar as alterações.",
+            variant: "destructive",
+        })
+    } finally {
+        setLoading(false);
+    }
   }
 
   return (
@@ -82,7 +138,7 @@ function SettingsPageContents() {
             <div className="flex flex-col md:flex-row items-center gap-6">
                <div className="relative group">
                 <Avatar className="h-24 w-24 border">
-                    <AvatarImage src={avatarPreview || userAvatarUrl} alt={user?.displayName || 'Avatar'} />
+                    <AvatarImage src={userAvatarUrl} alt={user?.displayName || 'Avatar'} />
                     <AvatarFallback>{defaultFirstName.charAt(0)}{defaultLastName.charAt(0)}</AvatarFallback>
                 </Avatar>
                 <div 
@@ -142,9 +198,41 @@ function SettingsPageContents() {
 
 export default function SettingsPage() {
     const router = useRouter();
-    // A página de configurações não controla mais a aba ativa.
-    // Ela é apenas renderizada pelo DashboardLayout.
-    // A navegação é tratada pelo clique no layout.
+    const { user, isUserLoading } = useUser();
+
+    useEffect(() => {
+        // Redireciona para o signup se for anônimo ou se não houver usuário após o carregamento
+        if (!isUserLoading && (!user || user.isAnonymous)) {
+            router.replace('/signup');
+        }
+    }, [user, isUserLoading, router]);
+
+    if (isUserLoading || !user || user.isAnonymous) {
+        return (
+            <DashboardLayout activeTab="settings" onTabChange={(tab) => router.push('/')}>
+                <div className="space-y-4">
+                    <Skeleton className="h-10 w-48" />
+                    <Card>
+                        <CardHeader>
+                            <Skeleton className="h-8 w-64" />
+                            <Skeleton className="h-4 w-80" />
+                        </CardHeader>
+                        <CardContent className="space-y-8">
+                           <div className="flex items-center gap-6">
+                                <Skeleton className="h-24 w-24 rounded-full" />
+                                <div className="space-y-2 flex-1">
+                                    <Skeleton className="h-10 w-full" />
+                                    <Skeleton className="h-10 w-full" />
+                                </div>
+                           </div>
+                           <Skeleton className="h-10 w-32" />
+                        </CardContent>
+                    </Card>
+                </div>
+            </DashboardLayout>
+        );
+    }
+    
     return (
         <DashboardLayout activeTab="settings" onTabChange={(tab) => router.push('/')}>
             <SettingsPageContents />

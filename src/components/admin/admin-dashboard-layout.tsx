@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -31,10 +32,9 @@ import { usePathname, useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
 import { useAuth, useCollection, useFirestore, useUser } from '@/firebase';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState, useEffect, useMemo } from 'react';
 import { ThemeToggle } from '../theme-toggle';
 import { Badge } from '../ui/badge';
-import { useMemo } from 'react';
 import { collectionGroup, query, where } from 'firebase/firestore';
 
 type AdminDashboardLayoutProps = {
@@ -47,6 +47,8 @@ export function AdminDashboardLayout({ children }: AdminDashboardLayoutProps) {
   const router = useRouter();
   const pathname = usePathname();
   const firestore = useFirestore();
+  const [avatarUrl, setAvatarUrl] = useState('');
+
 
   const newFeedbackQuery = useMemo(() => {
     if(!firestore) return null;
@@ -67,11 +69,30 @@ export function AdminDashboardLayout({ children }: AdminDashboardLayoutProps) {
   const handleLogout = async () => {
     if (auth) {
         await signOut(auth);
+         if (typeof window !== 'undefined') {
+            localStorage.removeItem('user-avatar');
+        }
     }
     router.push('/login');
   };
 
-  const userAvatarUrl = user?.photoURL || `https://ui-avatars.com/api/?name=${user?.displayName || 'Admin'}&background=c54245&color=fff`;
+  useEffect(() => {
+    let currentAvatar = '';
+     if (typeof window !== 'undefined') {
+      currentAvatar = localStorage.getItem('user-avatar') || '';
+    }
+
+    if (currentAvatar) {
+        setAvatarUrl(currentAvatar);
+    } else if (user) {
+        currentAvatar = user.photoURL || `https://ui-avatars.com/api/?name=${user.displayName || 'Admin'}&background=c54245&color=fff`;
+        setAvatarUrl(currentAvatar);
+    } else {
+        currentAvatar = `https://ui-avatars.com/api/?name=Admin&background=c54245&color=fff`;
+        setAvatarUrl(currentAvatar);
+    }
+  }, [user]);
+
 
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
@@ -151,17 +172,14 @@ export function AdminDashboardLayout({ children }: AdminDashboardLayoutProps) {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="secondary" size="icon" className="rounded-full">
-                {user ? (
-                   <Image
-                    src={userAvatarUrl}
-                    alt={user.displayName || 'Avatar do admin'}
+                <Image
+                    src={avatarUrl}
+                    alt={user?.displayName || 'Avatar do admin'}
                     width={36}
                     height={36}
                     className="rounded-full"
-                  />
-                ) : (
-                  <CircleUser className="h-5 w-5" />
-                )}
+                    key={avatarUrl}
+                />
                 <span className="sr-only">Alternar menu do usuário</span>
               </Button>
             </DropdownMenuTrigger>
@@ -197,5 +215,3 @@ export function AdminDashboardLayout({ children }: AdminDashboardLayoutProps) {
     </div>
   );
 }
-
-    
