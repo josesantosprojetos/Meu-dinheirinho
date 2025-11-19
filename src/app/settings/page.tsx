@@ -35,13 +35,13 @@ function SettingsPageContents() {
 
   // Carrega o avatar do localStorage ao montar o componente
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const savedAvatar = localStorage.getItem('user-avatar');
+    if (typeof window !== 'undefined' && user) {
+      const savedAvatar = localStorage.getItem(`user-avatar-${user.uid}`);
       if (savedAvatar) {
         setAvatarPreview(savedAvatar);
       }
     }
-  }, []);
+  }, [user]);
 
   const generateAvatarUrl = () => {
     if (avatarPreview) return avatarPreview;
@@ -74,14 +74,14 @@ function SettingsPageContents() {
 
   const handleAvatarChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
+    if (file && user) {
       const reader = new FileReader();
       reader.onloadend = () => {
         const result = reader.result as string;
         setAvatarPreview(result);
         if (typeof window !== 'undefined') {
             // Salva a imagem no localStorage para persistência
-            localStorage.setItem('user-avatar', result);
+            localStorage.setItem(`user-avatar-${user.uid}`, result);
         }
       };
       reader.readAsDataURL(file);
@@ -104,7 +104,8 @@ function SettingsPageContents() {
 
         await updateProfile(user, {
             displayName: newDisplayName,
-            // photoURL seria atualizado com o URL do Firebase Storage
+            // A photoURL seria a do localStorage, que já é usada por `generateAvatarUrl`
+            photoURL: avatarPreview || user.photoURL,
         });
         
         toast({
@@ -202,13 +203,13 @@ export default function SettingsPage() {
     const { user, isUserLoading } = useUser();
 
     useEffect(() => {
-        // Redireciona para o signup se for anônimo ou se não houver usuário após o carregamento
-        if (!isUserLoading && (!user || user.isAnonymous)) {
+        // Redireciona para o signup se não houver usuário após o carregamento
+        if (!isUserLoading && !user) {
             router.replace('/signup');
         }
     }, [user, isUserLoading, router]);
 
-    if (isUserLoading || !user || user.isAnonymous) {
+    if (isUserLoading || !user) {
         return (
             <DashboardLayout activeTab="settings" onTabChange={(tab) => router.push('/')}>
                 <div className="space-y-4">

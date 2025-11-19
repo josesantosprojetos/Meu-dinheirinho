@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -16,6 +17,8 @@ import { QrCode, X } from "lucide-react";
 import { Html5Qrcode, Html5QrcodeError, Html5QrcodeResult } from "html5-qrcode";
 import type { Transaction, Category } from "@/app/types";
 import { AddTransactionDialog } from "./add-transaction-dialog";
+import { useUser } from "@/firebase";
+import { useRouter } from "next/navigation";
 
 type TransactionInput = Omit<Transaction, 'id' | 'date' | 'userId' | 'status'>;
 
@@ -37,6 +40,17 @@ export function QrCodeScannerDialog({ categories, onAddTransaction }: QrCodeScan
   const [openScanner, setOpenScanner] = useState(false);
   const [scannedInfo, setScannedInfo] = useState<ScannedTransactionInfo | null>(null);
   const { toast } = useToast();
+  const { user } = useUser();
+  const router = useRouter();
+
+
+  const handleOpenScanner = () => {
+    if (!user) {
+      router.push('/signup');
+    } else {
+      setOpenScanner(true);
+    }
+  }
 
   useEffect(() => {
     if (!openScanner) {
@@ -123,7 +137,7 @@ export function QrCodeScannerDialog({ categories, onAddTransaction }: QrCodeScan
     <>
       <Dialog open={openScanner} onOpenChange={setOpenScanner}>
         <DialogTrigger asChild>
-          <Button variant="outline" size="sm" className="h-8 gap-1">
+          <Button variant="outline" size="sm" className="h-8 gap-1" onClick={handleOpenScanner}>
             <QrCode className="h-4 w-4" />
             <span className="hidden sm:inline">Ler Nota Fiscal</span>
           </Button>
@@ -161,5 +175,3 @@ export function QrCodeScannerDialog({ categories, onAddTransaction }: QrCodeScan
     </>
   );
 }
-
-    

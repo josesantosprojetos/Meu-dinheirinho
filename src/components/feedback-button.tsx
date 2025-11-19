@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -27,7 +28,7 @@ import { Bug } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useUser, useFirestore } from '@/firebase';
 import { addFeedback } from '@/app/services/firestore-service';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 
 const feedbackSchema = z.object({
   description: z.string().min(10, 'Por favor, forneça uma descrição com pelo menos 10 caracteres.').max(1000, 'A descrição não pode exceder 1000 caracteres.'),
@@ -39,6 +40,7 @@ export function FeedbackButton() {
   const { user } = useUser();
   const firestore = useFirestore();
   const pathname = usePathname();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
 
@@ -56,6 +58,7 @@ export function FeedbackButton() {
             title: "Erro",
             description: "Você precisa estar logado para enviar feedback."
         });
+        router.push('/signup');
         return;
     }
 
@@ -76,9 +79,18 @@ export function FeedbackButton() {
   };
 
   // Do not show the button if user is not logged in or on auth pages
-  if (!user || pathname.startsWith('/login') || pathname.startsWith('/signup')) {
+  if (pathname.startsWith('/login') || pathname.startsWith('/signup')) {
     return null;
   }
+  
+  const handleTriggerClick = () => {
+      if (!user) {
+          router.push('/signup');
+      } else {
+          setOpen(true);
+      }
+  }
+
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -87,6 +99,7 @@ export function FeedbackButton() {
                 variant="outline"
                 size="icon"
                 className="fixed bottom-4 right-4 z-50 h-14 w-14 rounded-full shadow-lg"
+                onClick={handleTriggerClick}
             >
                 <Bug className="h-6 w-6" />
                 <span className="sr-only">Reportar Bug</span>

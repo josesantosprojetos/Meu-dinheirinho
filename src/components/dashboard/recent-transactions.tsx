@@ -1,3 +1,4 @@
+
 import {
   Card,
   CardContent,
@@ -29,6 +30,8 @@ import { MoreHorizontal, CreditCard, Pencil, PlusCircle } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "../ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../ui/tooltip";
+import { useUser } from "@/firebase";
+import { useRouter } from "next/navigation";
 
 
 type TransactionInput = Omit<Transaction, "id" | "date" | "userId" | "status" | 'previousState' | 'editedAt'>;
@@ -50,12 +53,23 @@ export function RecentTransactions({
   showAll = false,
   isReadOnly = false,
 }: RecentTransactionsProps) {
+  const { user } = useUser();
+  const router = useRouter();
   const [transactionToEdit, setTransactionToEdit] = useState<Transaction | undefined>(undefined);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [deleteAlertOpen, setDeleteAlertOpen] = useState(false);
   const [transactionToDelete, setTransactionToDelete] = useState<string | null>(null);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
   const { toast } = useToast();
+
+  const handleAction = (callback: () => void) => {
+    if (!user) {
+      router.push('/signup');
+    } else {
+      callback();
+    }
+  }
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat("pt-BR", {
@@ -69,13 +83,17 @@ export function RecentTransactions({
   };
 
   const handleEdit = (transaction: Transaction) => {
-    setTransactionToEdit(transaction);
-    setIsEditModalOpen(true);
+    handleAction(() => {
+      setTransactionToEdit(transaction);
+      setIsEditModalOpen(true);
+    });
   };
 
   const handleDeleteRequest = (id: string) => {
-    setTransactionToDelete(id);
-    setDeleteAlertOpen(true);
+    handleAction(() => {
+      setTransactionToDelete(id);
+      setDeleteAlertOpen(true);
+    });
   };
 
   const confirmDelete = () => {
@@ -103,7 +121,7 @@ export function RecentTransactions({
       <Card className="col-span-full">
         <CardHeader className="flex flex-col md:flex-row md:items-center">
           <div className="grid gap-2 flex-1">
-            <CardTitle>Transações Recentes</CardTitle>
+            <CardTitle>{showAll ? 'Histórico de Transações' : 'Transações Recentes'}</CardTitle>
             <CardDescription>
               {showAll ? "Histórico completo de todas as movimentações." : "Suas últimas movimentações financeiras deste mês."}
             </CardDescription>
@@ -111,22 +129,23 @@ export function RecentTransactions({
           {!isReadOnly && (
             <div className="ml-auto flex items-center gap-2 mt-4 md:mt-0">
               <QrCodeScannerDialog categories={categories} onAddTransaction={(t) => onSaveTransaction(t, undefined)} />
+              <Button size="sm" className="h-8 gap-1" onClick={() => handleAction(() => setIsAddModalOpen(true))}>
+                 <PlusCircle className="h-4 w-4" />
+                 <span className="hidden sm:inline">Adicionar</span>
+              </Button>
               <AddTransactionDialog
                 categories={categories}
                 onSaveTransaction={onSave}
-              >
-                <Button size="sm" className="h-8 gap-1">
-                   <PlusCircle className="h-4 w-4" />
-                   <span className="hidden sm:inline">Adicionar</span>
-                </Button>
-              </AddTransactionDialog>
+                open={isAddModalOpen}
+                onOpenChange={setIsAddModalOpen}
+              />
             </div>
           )}
         </CardHeader>
         <CardContent>
           {filteredTransactions.length === 0 ? (
             <div className="text-center text-muted-foreground py-8">
-              Nenhuma transação registrada para este período.
+              {user ? "Nenhuma transação registrada para este período." : "Crie uma conta para começar a registrar suas transações."}
             </div>
           ) : (
             <Table>
@@ -137,7 +156,7 @@ export function RecentTransactions({
                   {showAll && <TableHead className="hidden md:table-cell">Status</TableHead>}
                   <TableHead className="hidden md:table-cell">Data</TableHead>
                   <TableHead className="text-right">Valor</TableHead>
-                  {!isReadOnly && <TableHead className="w-[50px] text-right">Ações</TableHead>}
+                  {!isReadOnly && user && <TableHead className="w-[50px] text-right">Ações</TableHead>}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -212,7 +231,7 @@ export function RecentTransactions({
                           '-'}
                         {formatCurrency(transaction.amount)}
                       </TableCell>
-                      {!isReadOnly && (
+                      {!isReadOnly && user && (
                         <TableCell className="text-right">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>

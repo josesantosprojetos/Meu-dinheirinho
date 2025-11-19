@@ -1,3 +1,4 @@
+
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -34,6 +35,8 @@ import type { Category, Transaction } from "@/app/types";
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { useUser } from "@/firebase";
+import { useRouter } from "next/navigation";
 
 const expensePaymentMethods = [
   "Pix",
@@ -93,6 +96,9 @@ export function AddTransactionDialog({
     initialValues?.type || transactionToEdit?.type || "expense"
   );
   const { toast } = useToast();
+  const { user } = useUser();
+  const router = useRouter();
+
 
   const isEditMode = !!transactionToEdit;
 
@@ -109,6 +115,11 @@ export function AddTransactionDialog({
 
   useEffect(() => {
     if (open) { // Apenas reseta o formulário quando o diálogo é aberto
+        if (!user && !isEditMode) {
+            router.push('/signup');
+            return;
+        }
+
         const valuesToSet = transactionToEdit || initialValues;
         if (valuesToSet) {
         form.reset({
@@ -131,13 +142,17 @@ export function AddTransactionDialog({
             setTransactionType("expense");
         }
     }
-  }, [initialValues, transactionToEdit, form, open]);
+  }, [initialValues, transactionToEdit, form, open, user, router, isEditMode]);
 
 
   const filteredCategories = categories.filter(c => c.type === transactionType);
   const paymentMethods = transactionType === 'income' ? incomePaymentMethods : expensePaymentMethods;
 
   function onSubmit(values: z.infer<typeof formSchema>) {
+    if (!user) {
+        router.push('/signup');
+        return;
+    }
     onSaveTransaction(values, transactionToEdit?.id);
     const formattedAmount = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(values.amount);
     toast({

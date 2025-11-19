@@ -1,6 +1,8 @@
+
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { categories } from "@/app/data";
 import { MainDashboard } from "./main-dashboard";
@@ -23,6 +25,7 @@ type TransactionInput = Omit<Transaction, "id" | "date" | "userId" | 'status' | 
 
 export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
   const { user } = useUser();
+  const router = useRouter();
   const firestore = useFirestore();
   const [currentMonth, setCurrentMonth] = useState(new Date().getMonth());
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
@@ -95,25 +98,43 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
         date: t.date ? (t.date as Timestamp).toDate() : new Date(),
       }));
       setLocalTransactions(firestoreTransactions);
+    } else if (!transactionsLoading && user === null) {
+      // Clear data when user logs out
+      setLocalTransactions([]);
     }
-  }, [transactionsData]);
+  }, [transactionsData, transactionsLoading, user]);
 
   useEffect(() => {
     if (budgetsData) {
       setLocalBudgets(budgetsData);
+    } else if (!budgetsLoading && user === null) {
+      setLocalBudgets([]);
     }
-  }, [budgetsData]);
+  }, [budgetsData, budgetsLoading, user]);
 
   useEffect(() => {
     if (previousMonthBudgetsData) {
         setLocalPreviousMonthBudgets(previousMonthBudgetsData);
+    } else if (!previousMonthBudgetsLoading && user === null) {
+      setLocalPreviousMonthBudgets([]);
     }
-  }, [previousMonthBudgetsData]);
+  }, [previousMonthBudgetsData, previousMonthBudgetsLoading, user]);
+
+
+  const checkUserAndRedirect = () => {
+    if (!user) {
+      router.push('/signup');
+      return false;
+    }
+    return true;
+  }
 
   const handleSaveTransaction = (
     transaction: TransactionInput,
     id?: string,
   ) => {
+    if (!checkUserAndRedirect()) return;
+
     if (id) {
         const originalTransaction = localTransactions.find(t => t.id === id);
         if (!originalTransaction) return;
@@ -140,7 +161,7 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
     } else {
       const newTransaction: Transaction = {
         id: `local-${Date.now()}`,
-        userId: user?.uid || 'local-user',
+        userId: user.uid,
         status: 'active',
         date: new Date(), 
         ...transaction,
@@ -157,6 +178,7 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
   };
 
   const handleDeleteTransaction = (id: string) => {
+    if (!checkUserAndRedirect()) return;
     setLocalTransactions(prev => prev.map(t =>
       t.id === id ? { ...t, status: 'deleted' } : t
     ));
@@ -167,13 +189,15 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
 
 
   const handleUpdateBudgets = (newBudgets: Omit<Budget, 'id' | 'userId' | 'month' | 'year'>[]) => {
+    if (!checkUserAndRedirect()) return;
+
     const month = new Date().getMonth() + 1;
     const year = new Date().getFullYear();
 
     const updatedLocalBudgets = newBudgets.map(b => ({
         ...b,
         id: `local-${b.category}-${month}-${year}`,
-        userId: user?.uid || 'local-user',
+        userId: user.uid,
         month,
         year,
     }));
@@ -186,7 +210,7 @@ export function Dashboard({ activeTab, onTabChange }: DashboardProps) {
   
   const activeTransactions = localTransactions.filter(t => t.status === 'active');
   
-  if (transactionsLoading || budgetsLoading || previousMonthBudgetsLoading) {
+  if (user && (transactionsLoading || budgetsLoading || previousMonthBudgetsLoading)) {
       return (
         <div className="space-y-8">
             <div className="flex items-center">

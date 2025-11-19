@@ -60,8 +60,8 @@ export function DashboardLayout({ children, activeTab, onTabChange }: DashboardL
   const handleLogout = async () => {
     if (auth) {
       await signOut(auth);
-       if (typeof window !== 'undefined') {
-          localStorage.removeItem('user-avatar');
+       if (typeof window !== 'undefined' && user) {
+          localStorage.removeItem(`user-avatar-${user.uid}`);
       }
     }
     router.refresh();
@@ -70,7 +70,7 @@ export function DashboardLayout({ children, activeTab, onTabChange }: DashboardL
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, tab: string) => {
     e.preventDefault();
     if (tab === 'settings') {
-        if(user?.isAnonymous) {
+        if(!user) { // Se for visitante (user é null)
             router.push('/signup');
             return;
         }
@@ -83,24 +83,25 @@ export function DashboardLayout({ children, activeTab, onTabChange }: DashboardL
     }
   };
   
-  const userIsAnonymous = user?.isAnonymous;
+  const isVisitor = !user;
 
   useEffect(() => {
     let currentAvatar = '';
-    if (typeof window !== 'undefined' && !userIsAnonymous) {
-      currentAvatar = localStorage.getItem('user-avatar') || '';
+    if (typeof window !== 'undefined' && user) {
+      currentAvatar = localStorage.getItem(`user-avatar-${user.uid}`) || '';
     }
 
     if (currentAvatar) {
         setAvatarUrl(currentAvatar);
-    } else if (user && !userIsAnonymous) {
+    } else if (user) {
         currentAvatar = user.photoURL || `https://ui-avatars.com/api/?name=${user.displayName || 'U'}&background=random`;
         setAvatarUrl(currentAvatar);
     } else {
+        // Avatar padrão para Visitante
         currentAvatar = `https://ui-avatars.com/api/?name=V&background=slate&color=fff`;
         setAvatarUrl(currentAvatar);
     }
-  }, [user, userIsAnonymous]);
+  }, [user]);
 
 
   return (
@@ -199,28 +200,28 @@ export function DashboardLayout({ children, activeTab, onTabChange }: DashboardL
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuLabel>{userIsAnonymous ? "Visitante" : (user?.displayName || 'Minha Conta')}</DropdownMenuLabel>
+              <DropdownMenuLabel>{isVisitor ? "Visitante" : (user?.displayName || 'Minha Conta')}</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              {userIsAnonymous ? (
+              {isVisitor ? (
                 <>
                     <DropdownMenuItem onClick={() => router.push('/signup')}>
-                        <UserPlus className="mr-2" />
+                        <UserPlus className="mr-2 h-4 w-4" />
                         <span>Criar Conta</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => router.push('/login')}>
-                        <LogOut className="mr-2" />
+                        <LogOut className="mr-2 h-4 w-4" />
                         <span>Fazer Login</span>
                     </DropdownMenuItem>
                 </>
               ) : (
                 <>
                     <DropdownMenuItem onClick={() => router.push('/settings')}>
-                        <Settings className="mr-2" />
+                        <Settings className="mr-2 h-4 w-4" />
                         <span>Configurações</span>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={handleLogout}>
-                        <LogOut className="mr-2" />
+                        <LogOut className="mr-2 h-4 w-4" />
                         <span>Sair</span>
                     </DropdownMenuItem>
                 </>
@@ -228,7 +229,7 @@ export function DashboardLayout({ children, activeTab, onTabChange }: DashboardL
                <DropdownMenuSeparator />
                <DropdownMenuSub>
                 <DropdownMenuSubTrigger>
-                  <Paintbrush className="mr-2" />
+                  <Paintbrush className="mr-2 h-4 w-4" />
                   <span>Tema</span>
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubContent>

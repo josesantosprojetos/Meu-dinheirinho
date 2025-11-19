@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
@@ -12,6 +13,8 @@ import {
 import { Input } from "@/components/ui/input";
 import type { Budget, Category } from "@/app/types";
 import { useToast } from "@/hooks/use-toast";
+import { useUser } from "@/firebase";
+import { useRouter } from "next/navigation";
 
 interface BudgetViewProps {
   budgets: Budget[];
@@ -28,6 +31,9 @@ export function BudgetView({
 }: BudgetViewProps) {
   const [localBudgets, setLocalBudgets] = useState<Record<string, number>>({});
   const { toast } = useToast();
+  const { user } = useUser();
+  const router = useRouter();
+
 
   useEffect(() => {
     // Se existem orçamentos para o mês atual, use-os.
@@ -74,6 +80,10 @@ export function BudgetView({
   };
 
   const handleSaveChanges = () => {
+    if (!user) {
+      router.push('/signup');
+      return;
+    }
     const newBudgets = categories.map(
       (cat) => ({
         category: cat.value,
@@ -95,7 +105,10 @@ export function BudgetView({
           <div>
             <CardTitle>Defina Seus Orçamentos</CardTitle>
             <CardDescription>
-              Defina suas metas de gastos mensais. Se nenhum valor for definido para este mês, os valores do mês anterior serão usados como base.
+              {user 
+                ? "Defina suas metas de gastos mensais. Se nenhum valor for definido para este mês, os valores do mês anterior serão usados como base."
+                : "Defina metas de gastos mensais para cada categoria. Crie uma conta para salvar seus orçamentos."
+              }
             </CardDescription>
           </div>
           <Button onClick={handleSaveChanges}>Salvar Alterações</Button>
@@ -121,6 +134,7 @@ export function BudgetView({
                     handleBudgetChange(category.value, e.target.value)
                   }
                   className="pl-8"
+                  disabled={!user}
                 />
               </div>
             </div>
