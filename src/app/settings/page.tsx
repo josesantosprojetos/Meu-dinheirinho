@@ -16,6 +16,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Camera } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { updateProfile } from 'firebase/auth';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const formSchema = z.object({
   firstName: z.string().min(1, 'O nome é obrigatório'),
