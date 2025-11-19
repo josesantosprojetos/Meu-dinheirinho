@@ -178,7 +178,7 @@ export function DashboardLayout({ children, activeTab, onTabChange }: DashboardL
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuLabel>{userIsAnonymous ? "Usuário Anônimo" : (user?.displayName || 'Minha Conta')}</DropdownMenuLabel>
+              <DropdownMenuLabel>{userIsAnonymous ? "Visitante" : (user?.displayName || 'Minha Conta')}</DropdownMenuLabel>
               <DropdownMenuSeparator />
               {userIsAnonymous ? (
                 <>
@@ -224,5 +224,3 @@ export function DashboardLayout({ children, activeTab, onTabChange }: DashboardL
     </div>
   );
 }
-
-    
