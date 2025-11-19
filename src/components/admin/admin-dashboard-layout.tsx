@@ -124,132 +124,137 @@ export function AdminDashboardLayout({ children }: AdminDashboardLayoutProps) {
         </div>
       </div>
       <div className="flex flex-col">
-        <header className="flex h-14 items-center gap-4 border-b bg-background px-4 lg:h-[60px] lg:px-6">
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button
-                variant="outline"
-                size="icon"
-                className="shrink-0 md:hidden"
-              >
-                <Menu className="h-5 w-5" />
-                <span className="sr-only">Alternar menu de navegação</span>
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="left" className="flex flex-col p-0">
-               <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
-                  <Logo />
-                   <Badge variant="destructive" className="ml-2">Admin</Badge>
-                </div>
-                 <div className="p-4 border-b">
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" className="w-full justify-start gap-2 px-0">
-                                 <Avatar className="h-9 w-9">
-                                    <AvatarImage src={avatarUrl} alt="Avatar do admin" />
-                                    <AvatarFallback>A</AvatarFallback>
-                                </Avatar>
-                                <div className="flex flex-col items-start">
-                                    <span className="text-sm font-medium leading-none">{user?.displayName || 'Conta de Admin'}</span>
-                                     {user && <span className="text-xs text-muted-foreground leading-none">{user.email}</span>}
-                                </div>
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent className="w-[calc(100vw-2rem)]" align="start">
-                            <DropdownMenuItem onClick={() => router.push('/')}>
-                                <LogOut className="mr-2 h-4 w-4" />
-                                <span>Voltar ao App</span>
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuSub>
-                                <DropdownMenuSubTrigger>
-                                <Paintbrush className="mr-2 h-4 w-4" />
-                                <span>Tema</span>
-                                </DropdownMenuSubTrigger>
-                                <DropdownMenuSubContent>
-                                <ThemeToggle />
-                                </DropdownMenuSubContent>
-                            </DropdownMenuSub>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem onClick={handleLogout}>
-                                <LogOut className="mr-2 h-4 w-4" />
-                                <span>Sair</span>
-                            </DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
-                 </div>
-              <nav className="grid gap-2 p-4 text-base font-medium">
-                {navItems.map((item) => (
-                  <Link
-                    key={item.label}
-                    href={item.href}
-                    className={cn(
-                      'flex items-center gap-4 rounded-lg px-3 py-3 text-muted-foreground transition-all hover:text-primary',
-                       pathname === item.href && 'bg-muted text-primary'
-                    )}
-                  >
-                    <item.icon className="h-5 w-5" />
-                    {item.label}
-                    {item.badge && <Badge className="ml-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-full">{item.badge}</Badge>}
-                  </Link>
-                ))}
-              </nav>
-            </SheetContent>
-          </Sheet>
-          <div className="w-full flex-1 justify-center items-center md:hidden">
-              <div className="mx-auto w-fit">
-                <Logo /> <Badge variant="destructive" className="ml-1 -translate-y-2">Admin</Badge>
-              </div>
+        <header className="flex h-14 items-center justify-between gap-4 border-b bg-background px-4 lg:h-[60px] lg:px-6">
+          <div className="flex items-center gap-4">
+            <div className="md:hidden">
+              <Logo /> <Badge variant="destructive" className="ml-1 -translate-y-2">Admin</Badge>
+            </div>
+            <div className="hidden md:block w-full flex-1">
+              {/* Can add search here if needed */}
+            </div>
           </div>
-          <div className="hidden md:block w-full flex-1">
-             {/* Can add search here if needed */}
-          </div>
-           <Button variant="ghost" size="icon" className="h-9 w-9 relative">
-                <Bell className="h-4 w-4" />
-                 {newFeedbackCount > 0 && <span className="absolute top-1 right-1 flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
-                  </span>}
-                <span className="sr-only">Ver notificações</span>
+          
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="icon" className="h-9 w-9 relative">
+                  <Bell className="h-4 w-4" />
+                   {newFeedbackCount > 0 && <span className="absolute top-1 right-1 flex h-2 w-2">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+                    </span>}
+                  <span className="sr-only">Ver notificações</span>
             </Button>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="secondary" size="icon" className="rounded-full hidden md:inline-flex">
-                <Image
-                    src={avatarUrl}
-                    alt={user?.displayName || 'Avatar do admin'}
-                    width={36}
-                    height={36}
-                    className="rounded-full"
-                    key={avatarUrl}
-                />
-                <span className="sr-only">Alternar menu do usuário</span>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuLabel>{user?.displayName || 'Conta de Admin'}</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => router.push('/')}>
-                <LogOut className="mr-2 h-4 w-4" />
-                <span>Voltar ao App</span>
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuSub>
-                <DropdownMenuSubTrigger>
-                  <Paintbrush className="mr-2 h-4 w-4" />
-                  <span>Tema</span>
-                </DropdownMenuSubTrigger>
-                <DropdownMenuSubContent>
-                  <ThemeToggle />
-                </DropdownMenuSubContent>
-              </DropdownMenuSub>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={handleLogout}>
-                <LogOut className="mr-2 h-4 w-4" />
-                <span>Sair</span>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="secondary" size="icon" className="rounded-full hidden md:inline-flex">
+                  <Image
+                      src={avatarUrl}
+                      alt={user?.displayName || 'Avatar do admin'}
+                      width={36}
+                      height={36}
+                      className="rounded-full"
+                      key={avatarUrl}
+                  />
+                  <span className="sr-only">Alternar menu do usuário</span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>{user?.displayName || 'Conta de Admin'}</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => router.push('/')}>
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>Voltar ao App</span>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>
+                    <Paintbrush className="mr-2 h-4 w-4" />
+                    <span>Tema</span>
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent>
+                    <ThemeToggle />
+                  </DropdownMenuSubContent>
+                </DropdownMenuSub>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={handleLogout}>
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>Sair</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="shrink-0 md:hidden"
+                >
+                  <Menu className="h-5 w-5" />
+                  <span className="sr-only">Alternar menu de navegação</span>
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="flex flex-col p-0">
+                 <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
+                    <Logo />
+                     <Badge variant="destructive" className="ml-2">Admin</Badge>
+                  </div>
+                   <div className="p-4 border-b">
+                      <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" className="w-full justify-start gap-2 px-0">
+                                   <Avatar className="h-9 w-9">
+                                      <AvatarImage src={avatarUrl} alt="Avatar do admin" />
+                                      <AvatarFallback>A</AvatarFallback>
+                                  </Avatar>
+                                  <div className="flex flex-col items-start">
+                                      <span className="text-sm font-medium leading-none">{user?.displayName || 'Conta de Admin'}</span>
+                                       {user && <span className="text-xs text-muted-foreground leading-none">{user.email}</span>}
+                                  </div>
+                              </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent className="w-[calc(100vw-2rem)]" align="start">
+                              <DropdownMenuItem onClick={() => router.push('/')}>
+                                  <LogOut className="mr-2 h-4 w-4" />
+                                  <span>Voltar ao App</span>
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuSub>
+                                  <DropdownMenuSubTrigger>
+                                  <Paintbrush className="mr-2 h-4 w-4" />
+                                  <span>Tema</span>
+                                  </DropdownMenuSubTrigger>
+                                  <DropdownMenuSubContent>
+                                  <ThemeToggle />
+                                  </DropdownMenuSubContent>
+                              </DropdownMenuSub>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem onClick={handleLogout}>
+                                  <LogOut className="mr-2 h-4 w-4" />
+                                  <span>Sair</span>
+                              </DropdownMenuItem>
+                          </DropdownMenuContent>
+                      </DropdownMenu>
+                   </div>
+                <nav className="grid gap-2 p-4 text-base font-medium">
+                  {navItems.map((item) => (
+                    <Link
+                      key={item.label}
+                      href={item.href}
+                      className={cn(
+                        'flex items-center gap-4 rounded-lg px-3 py-3 text-muted-foreground transition-all hover:text-primary',
+                         pathname === item.href && 'bg-muted text-primary'
+                      )}
+                    >
+                      <item.icon className="h-5 w-5" />
+                      {item.label}
+                      {item.badge && <Badge className="ml-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-full">{item.badge}</Badge>}
+                    </Link>
+                  ))}
+                </nav>
+              </SheetContent>
+            </Sheet>
+          </div>
         </header>
         <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6 bg-muted/40">
           {children}
