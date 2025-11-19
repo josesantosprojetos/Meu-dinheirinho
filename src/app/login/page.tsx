@@ -131,7 +131,15 @@ export default function LoginPage() {
                 name="password"
                 render={({ field }) => (
                     <FormItem>
-                    <FormLabel>Senha</FormLabel>
+                      <div className="flex items-center">
+                        <FormLabel>Senha</FormLabel>
+                        <Link
+                          href="/forgot-password"
+                          className="ml-auto inline-block text-sm text-primary hover:underline"
+                        >
+                          Esqueceu sua senha?
+                        </Link>
+                      </div>
                     <FormControl>
                         <Input type="password" placeholder="••••••••" {...field} />
                     </FormControl>
