@@ -97,7 +97,7 @@ export function DashboardLayout({ children, activeTab, onTabChange }: DashboardL
         currentAvatar = user.photoURL || `https://ui-avatars.com/api/?name=${user.displayName || 'U'}&background=random`;
         setAvatarUrl(currentAvatar);
     } else {
-        currentAvatar = `https://ui-avatars.com/api/?name=?&background=slate&color=fff`;
+        currentAvatar = `https://ui-avatars.com/api/?name=V&background=slate&color=fff`;
         setAvatarUrl(currentAvatar);
     }
   }, [user, userIsAnonymous]);
