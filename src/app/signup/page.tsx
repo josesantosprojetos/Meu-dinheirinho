@@ -175,12 +175,17 @@ export default function SignupPage() {
             </Button>
           </form>
         </Form>
-        <p className="text-center text-sm text-muted-foreground">
-          Já tem uma conta?{' '}
-          <Link href="/login" className="font-semibold text-primary hover:underline">
-            Faça login
-          </Link>
-        </p>
+        <div className="text-center text-sm text-muted-foreground space-y-2">
+            <p>
+                Já tem uma conta?{' '}
+                <Link href="/login" className="font-semibold text-primary hover:underline">
+                    Faça login
+                </Link>
+            </p>
+            <Button variant="link" asChild className="text-muted-foreground">
+                <Link href="/">Voltar ao início</Link>
+            </Button>
+        </div>
       </div>
     </div>
   );
