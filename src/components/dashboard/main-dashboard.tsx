@@ -27,20 +27,19 @@ export function MainDashboard({
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <OverviewCards transactions={transactions} budgets={budgets} />
       </div>
-      <div className="grid gap-4 md:gap-8 lg:grid-cols-5">
-          <Card className="lg:col-span-3">
+      <div className="grid gap-4 md:gap-8 lg:grid-cols-2 xl:grid-cols-3">
+          <Card className="lg:col-span-1 xl:col-span-2">
             <SpendingChart transactions={transactions} categories={categories} />
           </Card>
-          <div className="lg:col-span-2">
-            {/* Placeholder for potential future component */}
+          <div className="lg:col-span-1 xl:col-span-1">
+            <RecentTransactions
+              transactions={transactions.slice(0, 5)}
+              categories={categories}
+              onSaveTransaction={onSaveTransaction}
+              onDeleteTransaction={onDeleteTransaction}
+            />
           </div>
       </div>
-      <RecentTransactions
-        transactions={transactions.slice(0, 5)}
-        categories={categories}
-        onSaveTransaction={onSaveTransaction}
-        onDeleteTransaction={onDeleteTransaction}
-      />
     </div>
   );
 }
