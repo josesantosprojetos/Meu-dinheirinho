@@ -33,6 +33,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import type { Category, Transaction } from "@/app/types";
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 
 const expensePaymentMethods = [
   "Pix",
@@ -182,15 +183,15 @@ export function AddTransactionDialog({
                     >
                       <FormItem className="flex items-center space-x-2 space-y-0">
                         <FormControl>
-                          <RadioGroupItem value="expense" />
+                          <RadioGroupItem value="expense" className="data-[state=checked]:border-destructive data-[state=checked]:text-destructive" />
                         </FormControl>
-                        <FormLabel className="font-normal">Despesa</FormLabel>
+                        <FormLabel className={cn("font-normal", transactionType === 'expense' && 'text-destructive')}>Despesa</FormLabel>
                       </FormItem>
                       <FormItem className="flex items-center space-x-2 space-y-0">
                         <FormControl>
-                          <RadioGroupItem value="income" />
+                          <RadioGroupItem value="income" className="data-[state=checked]:border-green-500 data-[state=checked]:text-green-500" />
                         </FormControl>
-                        <FormLabel className="font-normal">Receita</FormLabel>
+                        <FormLabel className={cn("font-normal", transactionType === 'income' && 'text-green-500')}>Receita</FormLabel>
                       </FormItem>
                     </RadioGroup>
                   </FormControl>
