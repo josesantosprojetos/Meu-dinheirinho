@@ -24,14 +24,19 @@ export function MainDashboard({
 
   return (
     <div className="flex flex-col gap-4 md:gap-8 pt-4">
-      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
+      {/* Overview Cards Container - Now uses flexbox */}
+      <div className="flex flex-wrap gap-4">
         <OverviewCards transactions={transactions} budgets={budgets} />
       </div>
-      <div className="grid gap-4 md:gap-8 lg:grid-cols-2 xl:grid-cols-3">
-          <Card className="lg:col-span-1 xl:col-span-2">
-            <SpendingChart transactions={transactions} categories={categories} />
-          </Card>
-          <div className="lg:col-span-1 xl:col-span-1">
+      
+      {/* Main Content Area - Chart and Recent Transactions */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-8">
+          <div className="lg:col-span-2">
+            <Card>
+                <SpendingChart transactions={transactions} categories={categories} />
+            </Card>
+          </div>
+          <div className="lg:col-span-1">
             <RecentTransactions
               transactions={transactions.slice(0, 5)}
               categories={categories}
