@@ -91,7 +91,7 @@ export function BudgetView({
             <div key={category.value} className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
               <div className="flex items-center gap-3 flex-1">
                 <div className="p-2 bg-muted rounded-md">
-                   <category.icon className="h-5 w-5 text-muted-foreground" />
+                   <category.icon className="h-5 w-5" style={{ color: category.color }} />
                 </div>
                 <span className="font-medium">{category.label}</span>
               </div>

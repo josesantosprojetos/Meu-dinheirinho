@@ -148,7 +148,12 @@ export function RecentTransactions({
                       <TableCell>
                         <div className="font-medium">{transaction.description}</div>
                         <div className="text-xs text-muted-foreground flex items-center gap-1 md:hidden">
-                            {category && <Badge variant="outline" className="whitespace-nowrap">{category.label}</Badge>}
+                            {category && (
+                                <Badge variant="outline" className="whitespace-nowrap flex items-center gap-1.5">
+                                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: category.color }} />
+                                    {category.label}
+                                </Badge>
+                            )}
                         </div>
                         <div className="text-xs text-muted-foreground flex items-center gap-1">
                             <CreditCard className="h-3 w-3" />
@@ -156,7 +161,12 @@ export function RecentTransactions({
                         </div>
                       </TableCell>
                       <TableCell className="hidden sm:table-cell">
-                        {category && <Badge variant="outline">{category.label}</Badge>}
+                        {category && (
+                            <Badge variant="outline" className="flex items-center gap-1.5 w-fit">
+                                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: category.color }} />
+                                {category.label}
+                            </Badge>
+                        )}
                       </TableCell>
                        {showAll && (
                         <TableCell className="hidden md:table-cell">
