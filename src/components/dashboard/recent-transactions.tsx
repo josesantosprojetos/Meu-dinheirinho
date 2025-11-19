@@ -1,4 +1,3 @@
-
 import {
   Card,
   CardContent,
@@ -143,7 +142,7 @@ export function RecentTransactions({
             </div>
           )}
         </CardHeader>
-        <CardContent className="overflow-x-auto">
+        <CardContent>
           {filteredTransactions.length === 0 ? (
             <div className="text-center text-muted-foreground py-8">
               {user ? "Nenhuma transação registrada para este período." : "Crie uma conta para começar a registrar suas transações."}

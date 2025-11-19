@@ -30,13 +30,13 @@ export function MainDashboard({
       </div>
       
       {/* Main Content Area - Chart and Recent Transactions */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-8">
-          <div className="lg:col-span-2">
+      <div className="flex flex-col lg:flex-row gap-4 md:gap-8">
+          <div className="w-full lg:w-2/3">
             <Card>
                 <SpendingChart transactions={transactions} categories={categories} />
             </Card>
           </div>
-          <div className="lg:col-span-1">
+          <div className="w-full lg:w-1/3">
             <RecentTransactions
               transactions={transactions.slice(0, 5)}
               categories={categories}
