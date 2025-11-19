@@ -36,6 +36,7 @@ import { type ReactNode, useState, useEffect, useMemo } from 'react';
 import { ThemeToggle } from '../theme-toggle';
 import { Badge } from '../ui/badge';
 import { collectionGroup, query, where } from 'firebase/firestore';
+import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 
 type AdminDashboardLayoutProps = {
   children: ReactNode;
@@ -69,8 +70,8 @@ export function AdminDashboardLayout({ children }: AdminDashboardLayoutProps) {
   const handleLogout = async () => {
     if (auth) {
         await signOut(auth);
-         if (typeof window !== 'undefined') {
-            localStorage.removeItem('user-avatar');
+         if (typeof window !== 'undefined' && user) {
+            localStorage.removeItem(`user-avatar-${user.uid}`);
         }
     }
     router.push('/login');
@@ -78,8 +79,8 @@ export function AdminDashboardLayout({ children }: AdminDashboardLayoutProps) {
 
   useEffect(() => {
     let currentAvatar = '';
-     if (typeof window !== 'undefined') {
-      currentAvatar = localStorage.getItem('user-avatar') || '';
+     if (typeof window !== 'undefined' && user) {
+      currentAvatar = localStorage.getItem(`user-avatar-${user.uid}`) || '';
     }
 
     if (currentAvatar) {
@@ -135,12 +136,49 @@ export function AdminDashboardLayout({ children }: AdminDashboardLayoutProps) {
                 <span className="sr-only">Alternar menu de navegação</span>
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="flex flex-col">
-              <nav className="grid gap-2 text-lg font-medium">
-                <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6 mb-2">
+            <SheetContent side="left" className="flex flex-col p-0">
+               <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
                   <Logo />
                    <Badge variant="destructive" className="ml-2">Admin</Badge>
                 </div>
+                 <div className="p-4 border-b">
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" className="w-full justify-start gap-2 px-0">
+                                 <Avatar className="h-9 w-9">
+                                    <AvatarImage src={avatarUrl} alt="Avatar do admin" />
+                                    <AvatarFallback>A</AvatarFallback>
+                                </Avatar>
+                                <div className="flex flex-col items-start">
+                                    <span className="text-sm font-medium leading-none">{user?.displayName || 'Conta de Admin'}</span>
+                                     {user && <span className="text-xs text-muted-foreground leading-none">{user.email}</span>}
+                                </div>
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent className="w-[calc(100vw-2rem)]" align="start">
+                            <DropdownMenuItem onClick={() => router.push('/')}>
+                                <LogOut className="mr-2 h-4 w-4" />
+                                <span>Voltar ao App</span>
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuSub>
+                                <DropdownMenuSubTrigger>
+                                <Paintbrush className="mr-2 h-4 w-4" />
+                                <span>Tema</span>
+                                </DropdownMenuSubTrigger>
+                                <DropdownMenuSubContent>
+                                <ThemeToggle />
+                                </DropdownMenuSubContent>
+                            </DropdownMenuSub>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem onClick={handleLogout}>
+                                <LogOut className="mr-2 h-4 w-4" />
+                                <span>Sair</span>
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                 </div>
+              <nav className="grid gap-2 p-4 text-base font-medium">
                 {navItems.map((item) => (
                   <Link
                     key={item.label}
@@ -158,8 +196,13 @@ export function AdminDashboardLayout({ children }: AdminDashboardLayoutProps) {
               </nav>
             </SheetContent>
           </Sheet>
-          <div className="w-full flex-1">
-            {/* Can add search here if needed */}
+          <div className="w-full flex-1 justify-center items-center md:hidden">
+              <div className="mx-auto w-fit">
+                <Logo /> <Badge variant="destructive" className="ml-1 -translate-y-2">Admin</Badge>
+              </div>
+          </div>
+          <div className="hidden md:block w-full flex-1">
+             {/* Can add search here if needed */}
           </div>
            <Button variant="ghost" size="icon" className="h-9 w-9 relative">
                 <Bell className="h-4 w-4" />
@@ -171,7 +214,7 @@ export function AdminDashboardLayout({ children }: AdminDashboardLayoutProps) {
             </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="secondary" size="icon" className="rounded-full">
+              <Button variant="secondary" size="icon" className="rounded-full hidden md:inline-flex">
                 <Image
                     src={avatarUrl}
                     alt={user?.displayName || 'Avatar do admin'}
