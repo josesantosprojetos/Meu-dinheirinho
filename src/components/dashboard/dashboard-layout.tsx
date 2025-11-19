@@ -35,7 +35,6 @@ import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { useAuth, useUser } from "@/firebase";
 import { type ReactNode, useState, useEffect } from 'react';
-import { ThemeToggle } from "../theme-toggle";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 
 type DashboardLayoutProps = {
@@ -186,59 +185,12 @@ export function DashboardLayout({ children, activeTab, onTabChange }: DashboardL
         </div>
       </div>
       <div className="flex flex-col">
-         <header className="flex h-14 items-center justify-between border-b bg-background px-4 lg:h-[60px] lg:px-6">
-            <div className="flex items-center gap-4 md:hidden">
+         <header className="flex h-14 items-center justify-between gap-4 border-b bg-background px-4 lg:h-[60px] lg:px-6">
+            <div className="flex items-center gap-4">
               <Logo />
-            </div>
-            <div className="hidden w-full flex-1 md:block">
-              {/* Search bar can go here on desktop */}
             </div>
             
             <div className="flex items-center gap-4">
-              <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                  <Button variant="secondary" size="icon" className="rounded-full hidden md:inline-flex">
-                      <Image
-                          src={avatarUrl}
-                          alt="Avatar do usuário"
-                          width={36}
-                          height={36}
-                          className="rounded-full"
-                          key={avatarUrl}
-                      />
-                      <span className="sr-only">Alternar menu do usuário</span>
-                  </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                  <DropdownMenuLabel>{isVisitor ? "Visitante" : (user?.displayName || 'Minha Conta')}</DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  {isVisitor ? (
-                      <>
-                          <DropdownMenuItem onClick={() => router.push('/signup')}>
-                              <UserPlus className="mr-2 h-4 w-4" />
-                              <span>Criar Conta</span>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => router.push('/login')}>
-                              <LogOut className="mr-2 h-4 w-4" />
-                              <span>Fazer Login</span>
-                          </DropdownMenuItem>
-                      </>
-                  ) : (
-                      <>
-                          <DropdownMenuItem onClick={() => router.push('/settings')}>
-                              <Settings className="mr-2 h-4 w-4" />
-                              <span>Configurações</span>
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem onClick={handleLogout}>
-                              <LogOut className="mr-2 h-4 w-4" />
-                              <span>Sair</span>
-                          </DropdownMenuItem>
-                      </>
-                  )}
-                  </DropdownMenuContent>
-              </DropdownMenu>
-
               <Sheet>
                   <SheetTrigger asChild>
                   <Button
@@ -267,7 +219,7 @@ export function DashboardLayout({ children, activeTab, onTabChange }: DashboardL
                                       </div>
                                   </Button>
                               </DropdownMenuTrigger>
-                              <DropdownMenuContent className="w-[calc(100vw-2rem)]" align="start">
+                              <DropdownMenuContent className="w-[var(--radix-dropdown-menu-trigger-width)]" align="start">
                                   {isVisitor ? (
                                       <>
                                           <DropdownMenuItem onClick={() => router.push('/signup')}>

@@ -33,7 +33,6 @@ import { cn } from '@/lib/utils';
 import Image from 'next/image';
 import { useAuth, useCollection, useFirestore, useUser } from '@/firebase';
 import { type ReactNode, useState, useEffect, useMemo } from 'react';
-import { ThemeToggle } from '../theme-toggle';
 import { Badge } from '../ui/badge';
 import { collectionGroup, query, where } from 'firebase/firestore';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
@@ -125,14 +124,9 @@ export function AdminDashboardLayout({ children }: AdminDashboardLayoutProps) {
       </div>
       <div className="flex flex-col">
         <header className="flex h-14 items-center justify-between gap-4 border-b bg-background px-4 lg:h-[60px] lg:px-6">
-          <div className="flex items-center gap-4">
-            <div className="md:hidden">
-              <Logo /> <Badge variant="destructive" className="ml-1 -translate-y-2">Admin</Badge>
+           <div className="flex items-center gap-4">
+              <Logo />
             </div>
-            <div className="hidden md:block w-full flex-1">
-              {/* Can add search here if needed */}
-            </div>
-          </div>
           
           <div className="flex items-center gap-2">
             <Button variant="ghost" size="icon" className="h-9 w-9 relative">
@@ -143,35 +137,6 @@ export function AdminDashboardLayout({ children }: AdminDashboardLayoutProps) {
                     </span>}
                   <span className="sr-only">Ver notificações</span>
             </Button>
-
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="secondary" size="icon" className="rounded-full hidden md:inline-flex">
-                  <Image
-                      src={avatarUrl}
-                      alt={user?.displayName || 'Avatar do admin'}
-                      width={36}
-                      height={36}
-                      className="rounded-full"
-                      key={avatarUrl}
-                  />
-                  <span className="sr-only">Alternar menu do usuário</span>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuLabel>{user?.displayName || 'Conta de Admin'}</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => router.push('/')}>
-                  <LogOut className="mr-2 h-4 w-4" />
-                  <span>Voltar ao App</span>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={handleLogout}>
-                  <LogOut className="mr-2 h-4 w-4" />
-                  <span>Sair</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
 
             <Sheet>
               <SheetTrigger asChild>
@@ -203,7 +168,7 @@ export function AdminDashboardLayout({ children }: AdminDashboardLayoutProps) {
                                   </div>
                               </Button>
                           </DropdownMenuTrigger>
-                          <DropdownMenuContent className="w-[calc(100vw-2rem)]" align="start">
+                          <DropdownMenuContent className="w-[var(--radix-dropdown-menu-trigger-width)]" align="start">
                               <DropdownMenuItem onClick={() => router.push('/')}>
                                   <LogOut className="mr-2 h-4 w-4" />
                                   <span>Voltar ao App</span>
