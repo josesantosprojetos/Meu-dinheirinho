@@ -166,16 +166,6 @@ export function AdminDashboardLayout({ children }: AdminDashboardLayoutProps) {
                   <span>Voltar ao App</span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger>
-                    <Paintbrush className="mr-2 h-4 w-4" />
-                    <span>Tema</span>
-                  </DropdownMenuSubTrigger>
-                  <DropdownMenuSubContent>
-                    <ThemeToggle />
-                  </DropdownMenuSubContent>
-                </DropdownMenuSub>
-                <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={handleLogout}>
                   <LogOut className="mr-2 h-4 w-4" />
                   <span>Sair</span>
@@ -218,16 +208,6 @@ export function AdminDashboardLayout({ children }: AdminDashboardLayoutProps) {
                                   <LogOut className="mr-2 h-4 w-4" />
                                   <span>Voltar ao App</span>
                               </DropdownMenuItem>
-                              <DropdownMenuSeparator />
-                              <DropdownMenuSub>
-                                  <DropdownMenuSubTrigger>
-                                  <Paintbrush className="mr-2 h-4 w-4" />
-                                  <span>Tema</span>
-                                  </DropdownMenuSubTrigger>
-                                  <DropdownMenuSubContent>
-                                  <ThemeToggle />
-                                  </DropdownMenuSubContent>
-                              </DropdownMenuSub>
                               <DropdownMenuSeparator />
                               <DropdownMenuItem onClick={handleLogout}>
                                   <LogOut className="mr-2 h-4 w-4" />

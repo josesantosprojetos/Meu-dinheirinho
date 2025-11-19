@@ -180,16 +180,6 @@ export function DashboardLayout({ children, activeTab, onTabChange }: DashboardL
                             </DropdownMenuItem>
                         </>
                     )}
-                    <DropdownMenuSeparator />
-                    <DropdownMenuSub>
-                        <DropdownMenuSubTrigger>
-                        <Paintbrush className="mr-2 h-4 w-4" />
-                        <span>Tema</span>
-                        </DropdownMenuSubTrigger>
-                        <DropdownMenuSubContent>
-                        <ThemeToggle />
-                        </DropdownMenuSubContent>
-                    </DropdownMenuSub>
                     </DropdownMenuContent>
              </DropdownMenu>
           </div>
@@ -197,13 +187,11 @@ export function DashboardLayout({ children, activeTab, onTabChange }: DashboardL
       </div>
       <div className="flex flex-col">
          <header className="flex h-14 items-center justify-between border-b bg-background px-4 lg:h-[60px] lg:px-6">
-            <div className="flex items-center gap-4">
-              <div className="md:hidden">
-                <Logo />
-              </div>
-              <div className="hidden md:block w-full flex-1">
-                {/* Search bar can go here on desktop */}
-              </div>
+            <div className="flex items-center gap-4 md:hidden">
+              <Logo />
+            </div>
+            <div className="hidden w-full flex-1 md:block">
+              {/* Search bar can go here on desktop */}
             </div>
             
             <div className="flex items-center gap-4">
@@ -248,16 +236,6 @@ export function DashboardLayout({ children, activeTab, onTabChange }: DashboardL
                           </DropdownMenuItem>
                       </>
                   )}
-                  <DropdownMenuSeparator />
-                  <DropdownMenuSub>
-                      <DropdownMenuSubTrigger>
-                      <Paintbrush className="mr-2 h-4 w-4" />
-                      <span>Tema</span>
-                      </DropdownMenuSubTrigger>
-                      <DropdownMenuSubContent>
-                      <ThemeToggle />
-                      </DropdownMenuSubContent>
-                  </DropdownMenuSub>
                   </DropdownMenuContent>
               </DropdownMenu>
 
@@ -273,9 +251,6 @@ export function DashboardLayout({ children, activeTab, onTabChange }: DashboardL
                   </Button>
                   </SheetTrigger>
                   <SheetContent side="left" className="flex flex-col p-0">
-                      <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
-                          <Logo />
-                      </div>
                        <div className="p-4 border-b">
                             <DropdownMenu>
                               <DropdownMenuTrigger asChild>
@@ -317,16 +292,6 @@ export function DashboardLayout({ children, activeTab, onTabChange }: DashboardL
                                           </DropdownMenuItem>
                                       </>
                                   )}
-                                  <DropdownMenuSeparator />
-                                  <DropdownMenuSub>
-                                      <DropdownMenuSubTrigger>
-                                      <Paintbrush className="mr-2 h-4 w-4" />
-                                      <span>Tema</span>
-                                      </DropdownMenuSubTrigger>
-                                      <DropdownMenuSubContent>
-                                      <ThemeToggle />
-                                      </DropdownMenuSubContent>
-                                  </DropdownMenuSub>
                                   </DropdownMenuContent>
                           </DropdownMenu>
                        </div>
