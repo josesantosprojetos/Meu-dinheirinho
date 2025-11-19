@@ -143,123 +143,120 @@ export function RecentTransactions({
             </div>
           )}
         </CardHeader>
-        <CardContent>
+        <CardContent className="overflow-x-auto">
           {filteredTransactions.length === 0 ? (
             <div className="text-center text-muted-foreground py-8">
               {user ? "Nenhuma transação registrada para este período." : "Crie uma conta para começar a registrar suas transações."}
             </div>
           ) : (
-            <ScrollArea>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="min-w-[150px]">Descrição</TableHead>
-                    <TableHead className="hidden sm:table-cell min-w-[120px]">Categoria</TableHead>
-                    {showAll && <TableHead className="hidden md:table-cell">Status</TableHead>}
-                    <TableHead className="hidden md:table-cell min-w-[150px]">Data</TableHead>
-                    <TableHead className="text-right min-w-[100px]">Valor</TableHead>
-                    {!isReadOnly && user && <TableHead className="w-[50px] text-right">Ações</TableHead>}
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredTransactions.map((transaction) => {
-                    const category = getCategory(transaction.category);
-                    return (
-                      <TableRow key={transaction.id} className={transaction.status === 'deleted' ? 'opacity-50' : ''}>
-                        <TableCell>
-                          <div className="font-medium">{transaction.description}</div>
-                          <div className="text-xs text-muted-foreground flex items-center gap-1 md:hidden">
-                              {category && (
-                                  <Badge variant="outline" className="whitespace-nowrap flex items-center gap-1.5">
-                                      <span className="h-2 w-2 rounded-full" style={{ backgroundColor: category.color }} />
-                                      {category.label}
-                                  </Badge>
-                              )}
-                          </div>
-                          <div className="text-xs text-muted-foreground flex items-center gap-1">
-                              <CreditCard className="h-3 w-3" />
-                              {transaction.paymentMethod}
-                          </div>
-                        </TableCell>
-                        <TableCell className="hidden sm:table-cell">
-                          {category && (
-                              <Badge variant="outline" className="flex items-center gap-1.5 w-fit">
-                                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: category.color }} />
-                                  {category.label}
-                              </Badge>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="min-w-[150px]">Descrição</TableHead>
+                  <TableHead className="hidden sm:table-cell min-w-[120px]">Categoria</TableHead>
+                  {showAll && <TableHead className="hidden md:table-cell">Status</TableHead>}
+                  <TableHead className="hidden md:table-cell min-w-[150px]">Data</TableHead>
+                  <TableHead className="text-right min-w-[100px]">Valor</TableHead>
+                  {!isReadOnly && user && <TableHead className="w-[50px] text-right">Ações</TableHead>}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredTransactions.map((transaction) => {
+                  const category = getCategory(transaction.category);
+                  return (
+                    <TableRow key={transaction.id} className={transaction.status === 'deleted' ? 'opacity-50' : ''}>
+                      <TableCell>
+                        <div className="font-medium">{transaction.description}</div>
+                        <div className="text-xs text-muted-foreground flex items-center gap-1 md:hidden">
+                            {category && (
+                                <Badge variant="outline" className="whitespace-nowrap flex items-center gap-1.5">
+                                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: category.color }} />
+                                    {category.label}
+                                </Badge>
+                            )}
+                        </div>
+                        <div className="text-xs text-muted-foreground flex items-center gap-1">
+                            <CreditCard className="h-3 w-3" />
+                            {transaction.paymentMethod}
+                        </div>
+                      </TableCell>
+                      <TableCell className="hidden sm:table-cell">
+                        {category && (
+                            <Badge variant="outline" className="flex items-center gap-1.5 w-fit">
+                                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: category.color }} />
+                                {category.label}
+                            </Badge>
+                        )}
+                      </TableCell>
+                       {showAll && (
+                        <TableCell className="hidden md:table-cell">
+                          {transaction.status === 'deleted' ? (
+                            <Badge variant="destructive">Apagado</Badge>
+                          ) : (
+                            <Badge variant="secondary">Ativo</Badge>
                           )}
                         </TableCell>
-                         {showAll && (
-                          <TableCell className="hidden md:table-cell">
-                            {transaction.status === 'deleted' ? (
-                              <Badge variant="destructive">Apagado</Badge>
-                            ) : (
-                              <Badge variant="secondary">Ativo</Badge>
+                      )}
+                      <TableCell className="hidden md:table-cell">
+                        <div className="flex items-center gap-2">
+                            <span>
+                                {new Date(transaction.date).toLocaleString("pt-BR", {
+                                dateStyle: "short",
+                                timeStyle: "short",
+                                })}
+                            </span>
+                            {transaction.editedAt && (
+                                <Tooltip>
+                                    <TooltipTrigger>
+                                        <Pencil className="h-3 w-3 text-muted-foreground" />
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        <p>Editado em {new Date(transaction.editedAt).toLocaleDateString('pt-BR')}</p>
+                                        {transaction.previousState && (
+                                            <p>Valor anterior: {formatCurrency(transaction.previousState.amount)}</p>
+                                        )}
+                                    </TooltipContent>
+                                </Tooltip>
                             )}
-                          </TableCell>
-                        )}
-                        <TableCell className="hidden md:table-cell">
-                          <div className="flex items-center gap-2">
-                              <span>
-                                  {new Date(transaction.date).toLocaleString("pt-BR", {
-                                  dateStyle: "short",
-                                  timeStyle: "short",
-                                  })}
-                              </span>
-                              {transaction.editedAt && (
-                                  <Tooltip>
-                                      <TooltipTrigger>
-                                          <Pencil className="h-3 w-3 text-muted-foreground" />
-                                      </TooltipTrigger>
-                                      <TooltipContent>
-                                          <p>Editado em {new Date(transaction.editedAt).toLocaleDateString('pt-BR')}</p>
-                                          {transaction.previousState && (
-                                              <p>Valor anterior: {formatCurrency(transaction.previousState.amount)}</p>
-                                          )}
-                                      </TooltipContent>
-                                  </Tooltip>
-                              )}
-                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell
+                        className={`text-right font-medium ${
+                          transaction.type === 'income'
+                            ? 'text-green-500'
+                            : 'text-destructive'
+                        }`}
+                      >
+                        {transaction.type === 'expense' &&
+                          transaction.status === 'active' &&
+                          '-'}
+                        {formatCurrency(transaction.amount)}
+                      </TableCell>
+                      {!isReadOnly && user && (
+                        <TableCell className="text-right">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" className="h-8 w-8 p-0">
+                                <span className="sr-only">Abrir menu</span>
+                                <MoreHorizontal className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem onClick={() => handleEdit(transaction)}>
+                                Editar
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleDeleteRequest(transaction.id)}>
+                                Excluir
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         </TableCell>
-                        <TableCell
-                          className={`text-right font-medium ${
-                            transaction.type === 'income'
-                              ? 'text-green-500'
-                              : 'text-destructive'
-                          }`}
-                        >
-                          {transaction.type === 'expense' &&
-                            transaction.status === 'active' &&
-                            '-'}
-                          {formatCurrency(transaction.amount)}
-                        </TableCell>
-                        {!isReadOnly && user && (
-                          <TableCell className="text-right">
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" className="h-8 w-8 p-0">
-                                  <span className="sr-only">Abrir menu</span>
-                                  <MoreHorizontal className="h-4 w-4" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end">
-                                <DropdownMenuItem onClick={() => handleEdit(transaction)}>
-                                  Editar
-                                </DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => handleDeleteRequest(transaction.id)}>
-                                  Excluir
-                                </DropdownMenuItem>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                          </TableCell>
-                        )}
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-              <ScrollBar orientation="horizontal" />
-            </ScrollArea>
+                      )}
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
           )}
         </CardContent>
       </Card>
