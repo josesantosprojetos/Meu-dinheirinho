@@ -72,7 +72,7 @@ export function FeedbackButton() {
 
     toast({
         title: 'Feedback Enviado!',
-        description: 'Obrigado por nos ajudar a melhorar o Meu Dinheirinho.',
+        description: 'Obrigado por nos ajudar a melhorar o Gastei Meu Dinheirinho.',
     });
     setOpen(false);
     form.reset();

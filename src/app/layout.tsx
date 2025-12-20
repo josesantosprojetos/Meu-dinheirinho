@@ -15,7 +15,7 @@ const ptSans = PT_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Meu Dinheirinho",
+  title: "Gastei Meu Dinheirinho",
   description: "Seu companheiro pessoal de orçamento e controle de despesas.",
   // O manifest é movido para o layout para ser condicional
 };

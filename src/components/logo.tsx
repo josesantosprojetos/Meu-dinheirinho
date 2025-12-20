@@ -10,7 +10,7 @@ export function Logo() {
         height={28}
         className="h-7 w-7"
       />
-      <span className="font-headline text-lg">Meu Dinheirinho</span>
+      <span className="font-headline text-lg">Gastei Meu Dinheirinho</span>
     </div>
   );
 }
