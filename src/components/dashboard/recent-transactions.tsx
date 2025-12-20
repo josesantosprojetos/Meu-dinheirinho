@@ -119,15 +119,15 @@ export function RecentTransactions({
   return (
     <TooltipProvider>
       <Card className="col-span-full">
-        <CardHeader className="flex flex-col md:flex-row md:items-center">
-          <div className="grid gap-2 flex-1">
+        <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="grid gap-2">
             <CardTitle>{showAll ? 'Histórico de Transações' : 'Transações Recentes'}</CardTitle>
             <CardDescription>
               {showAll ? "Histórico completo de todas as movimentações." : "Suas últimas movimentações financeiras deste mês."}
             </CardDescription>
           </div>
           {!isReadOnly && (
-            <div className="ml-auto flex items-center gap-2 mt-4 md:mt-0">
+            <div className="flex items-center gap-2 self-start sm:self-center">
               <QrCodeScannerDialog categories={categories} onAddTransaction={(t) => onSaveTransaction(t, undefined)} />
               <Button size="sm" className="h-8 gap-1" onClick={() => handleAction(() => setIsAddModalOpen(true))}>
                  <PlusCircle className="h-4 w-4" />
