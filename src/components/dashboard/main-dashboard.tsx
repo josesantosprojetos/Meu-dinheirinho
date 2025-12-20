@@ -24,8 +24,8 @@ export function MainDashboard({
 
   return (
     <div className="flex flex-col gap-4 md:gap-8 pt-4">
-      {/* Overview Cards Container - Now uses flexbox */}
-      <div className="flex flex-wrap gap-4">
+      {/* Overview Cards using Grid for better responsiveness */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <OverviewCards transactions={transactions} budgets={budgets} />
       </div>
       

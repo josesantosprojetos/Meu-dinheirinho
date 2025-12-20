@@ -34,11 +34,9 @@ export function OverviewCards({ transactions, budgets }: OverviewCardsProps) {
     }).format(amount);
   };
 
-  const cardClasses = "flex-1 min-w-[240px]";
-
   return (
     <>
-      <Card className={cardClasses}>
+      <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Receita Total</CardTitle>
           <TrendingUp className="h-4 w-4 text-muted-foreground" />
@@ -50,7 +48,7 @@ export function OverviewCards({ transactions, budgets }: OverviewCardsProps) {
           <p className="text-xs text-muted-foreground">neste mês</p>
         </CardContent>
       </Card>
-      <Card className={cardClasses}>
+      <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Despesas Totais</CardTitle>
           <TrendingDown className="h-4 w-4 text-muted-foreground" />
@@ -62,7 +60,7 @@ export function OverviewCards({ transactions, budgets }: OverviewCardsProps) {
           <p className="text-xs text-muted-foreground">neste mês</p>
         </CardContent>
       </Card>
-      <Card className={cardClasses}>
+      <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Orçamento Restante</CardTitle>
           <DollarSign className="h-4 w-4 text-muted-foreground" />
@@ -87,7 +85,7 @@ export function OverviewCards({ transactions, budgets }: OverviewCardsProps) {
           )}
         </CardContent>
       </Card>
-      <Card className={cardClasses}>
+      <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Economias</CardTitle>
           <PiggyBank className="h-4 w-4 text-muted-foreground" />
